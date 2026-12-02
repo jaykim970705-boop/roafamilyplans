@@ -522,10 +522,10 @@
           <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
             <div class="flex items-center justify-between mb-4">
               <div>
-                <h3 class="text-base font-extrabold text-navy-900">월 기본 원리금 자동 감액 곡선 (180만 → 106만)</h3>
-                <p class="text-xs text-slate-500">중도상환에 따라 매월 고정 납입 원리금이 줄어드는 추이</p>
+                <h3 class="text-base font-extrabold text-navy-900">월 기본 원리금(원금+이자) 자동 감액 차트</h3>
+                <p class="text-xs text-slate-500">중도상환에 따라 매월 내는 기본 원금·이자와 합계(180만→106만) 변화</p>
               </div>
-              <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-blue-50 text-navy-800">만기 29년 유지</span>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-blue-50 text-navy-800">원금·이자 분리 표시</span>
             </div>
             <div class="relative h-72 w-full">
               <canvas id="netWorthChart"></canvas>
@@ -1671,6 +1671,15 @@
     var baselineTotalInterest = 0;
     var cashVsLoanChartInstance = null;
     var netWorthChartInstance = null;
+
+    if (!Array.isArray(window.checklistItems) || window.checklistItems.length === 0) {
+      window.checklistItems = [
+        { id: 1, year: '2026 완료', task: '혼인신고 · 딸 김로아 출생신고 · 운정 롯데캐슬 매입', done: true },
+        { id: 2, year: '2026.12', task: '수협은행 주담대(3.19억) 상환 개시 & 현금흐름 루틴 정착', done: true },
+        { id: 3, year: '2027 상반기', task: '주한미국대사관 김로아 해외출생증명서(CRBA) 신청', done: false },
+        { id: 4, year: '2027 상반기', task: '김로아 미국 여권(US Passport) & 사회보장번호(SSN) 수령', done: false },
+        { id: 5, year: '2028~2029', task: '초롱 복직 후 누적 현금 1억 원 1차 마일스톤 달성', done: false },
+        { id: 6, year: '2030~2031', task: '재완 배우자 초청 영주권(I-130 / IR-1) 접수 및 비자 발급', done: false },
         { id: 7, year: '2032 하반기', task: '운정 아파트 임대(월세/전세) 전환 & 미국 본토 정착 실행', done: false },
       ];
     }
@@ -1879,6 +1888,7 @@
           totalIncome,
           totalLiving,
           scheduledPmt: actualScheduledPmt,
+          regularPrincipal,
           interest,
           extraPrepay: actualPrepay,
           netCashflow,
@@ -2079,34 +2089,43 @@
       const ctx2 = document.getElementById('netWorthChart')?.getContext('2d');
       if (ctx2) {
         if (netWorthChartInstance) netWorthChartInstance.destroy();
+        const principalSeries = scheduleData.map((r) => Math.round(r.regularPrincipal / 10000));
         const interestSeries = scheduleData.map((r) => Math.round(r.interest / 10000));
         netWorthChartInstance = new Chart(ctx2, {
-          type: 'line',
+          type: 'bar',
           data: {
             labels,
             datasets: [
               {
-                label: '기본 월 원리금 합계 (만 원)',
+                type: 'line',
+                label: '총 기본 월 원리금 합계 (만 원)',
                 data: pmtSeries,
-                borderColor: '#2563EB',
-                backgroundColor: 'rgba(37, 99, 235, 0.12)',
+                borderColor: '#1E3A8A',
+                backgroundColor: 'rgba(30, 58, 138, 0.08)',
                 borderWidth: 2.5,
-                fill: true,
-                tension: 0.25,
-                pointRadius: 0,
-                pointHoverRadius: 5,
-              },
-              {
-                label: '월 이자 납입액 (만 원)',
-                data: interestSeries,
-                borderColor: '#D97706',
-                backgroundColor: 'rgba(217, 119, 6, 0.08)',
-                borderWidth: 2,
-                borderDash: [4, 4],
                 fill: false,
                 tension: 0.25,
                 pointRadius: 0,
                 pointHoverRadius: 5,
+                order: 1,
+              },
+              {
+                type: 'bar',
+                label: '월 기본 원금 (만 원)',
+                data: principalSeries,
+                backgroundColor: 'rgba(16, 185, 129, 0.72)',
+                borderRadius: 2,
+                stack: 'pmtStack',
+                order: 2,
+              },
+              {
+                type: 'bar',
+                label: '월 이자 납입액 (만 원)',
+                data: interestSeries,
+                backgroundColor: 'rgba(245, 158, 11, 0.75)',
+                borderRadius: 2,
+                stack: 'pmtStack',
+                order: 3,
               },
             ],
           },
@@ -2123,8 +2142,9 @@
               },
             },
             scales: {
-              x: { ticks: { maxTicksLimit: 8, font: { size: 10 } }, grid: { display: false } },
+              x: { stacked: true, ticks: { maxTicksLimit: 8, font: { size: 10 } }, grid: { display: false } },
               y: {
+                stacked: true,
                 beginAtZero: true,
                 suggestedMax: 200,
                 ticks: {
