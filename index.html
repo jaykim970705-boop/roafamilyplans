@@ -99,6 +99,9 @@
         inset 0 1px 0 rgba(255, 255, 255, 1);
       border-color: rgba(148, 163, 184, 0.5);
     }
+    .surface-card.no-float:hover {
+      transform: none;
+    }
 
     /* Tactile 3D Button Press */
     button, a {
@@ -499,7 +502,7 @@
       </section>
 
       <!-- Interactive Control Panel -->
-      <section class="surface-card rounded-2xl p-5 sm:p-6">
+      <section class="surface-card no-float rounded-2xl p-5 sm:p-6">
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-4 border-b border-slate-200/70">
           <div>
             <h2 class="text-base sm:text-lg font-extrabold text-navy-900 flex items-center gap-2">
@@ -1039,6 +1042,7 @@
     let firebaseUser = null;
     let cloudReady = false;
     let isApplyingRemoteUpdate = false;
+    window.lastUserInteractionAt = 0;
 
     const SESSION_KEY = 'jaewan_cfp_active_session_v2';
     const CREDENTIALS_KEY = 'jaewan_cfp_saved_creds_v1';
@@ -1624,6 +1628,8 @@
 
     function applyPlanState(data) {
       if (!data) return;
+      // 사용자가 방금 직접 버튼을 누르거나 슬라이더를 조작한 직후(3초 이내)에는 원격 스냅샷 덮어쓰기 방지
+      if (Date.now() - (window.lastUserInteractionAt || 0) < 3000) return;
       isApplyingRemoteUpdate = true;
       try {
         if (data.adminNotifyEmail) {
@@ -1887,6 +1893,9 @@
     };
 
     window.setPrepayMode = function(mode, shouldSave = true) {
+      if (shouldSave) {
+        window.lastUserInteractionAt = Date.now();
+      }
       window.prepayMode = mode;
       const btnPayment = document.getElementById('modePaymentBtn');
       const btnPeriod = document.getElementById('modePeriodBtn');
