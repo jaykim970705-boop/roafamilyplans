@@ -33,38 +33,83 @@
   </script>
   <style>
     body {
-      background-color: #F8FAFC;
+      background-color: #F1F5F9;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(30, 58, 138, 0.08) 0px, transparent 52%),
+        radial-gradient(at 100% 0%, rgba(5, 150, 105, 0.07) 0px, transparent 48%),
+        radial-gradient(at 50% 100%, rgba(59, 130, 246, 0.05) 0px, transparent 55%);
+      background-attachment: fixed;
       color: #1E293B;
       font-feature-settings: "tnum" on, "lnum" on;
     }
+
+    /* 3D Elevated Surface & Glassmorphism Cards */
+    .surface-card {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow:
+        0 1px 2px rgba(15, 23, 42, 0.04),
+        0 8px 24px -4px rgba(15, 35, 66, 0.07),
+        inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.3s ease;
+    }
+    .surface-card:hover {
+      transform: translateY(-3px);
+      box-shadow:
+        0 4px 10px rgba(15, 23, 42, 0.05),
+        0 18px 36px -6px rgba(15, 35, 66, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 1);
+      border-color: rgba(148, 163, 184, 0.45);
+    }
+
+    /* Tactile 3D Button Press */
+    button, a {
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.22s ease,
+                  background-color 0.2s ease,
+                  border-color 0.2s ease;
+    }
+    button:active {
+      transform: scale(0.97);
+    }
+
     input[type="range"] {
       -webkit-appearance: none;
       appearance: none;
-      height: 6px;
+      height: 7px;
       border-radius: 999px;
-      background: #CBD5E1;
+      background: linear-gradient(90deg, #CBD5E1 0%, #94A3B8 100%);
+      box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.15);
       outline: none;
     }
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 18px;
-      height: 18px;
+      width: 20px;
+      height: 20px;
       border-radius: 50%;
-      background: #1B365D;
-      border: 2px solid #FFFFFF;
-      box-shadow: 0 2px 6px rgba(15, 35, 66, 0.35);
+      background: linear-gradient(135deg, #2563EB 0%, #1B365D 100%);
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 3px 10px rgba(15, 35, 66, 0.4), 0 0 0 1px rgba(27, 54, 93, 0.15);
       cursor: pointer;
-      transition: transform 0.15s ease;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
     }
     input[type="range"]::-webkit-slider-thumb:hover {
-      transform: scale(1.15);
+      transform: scale(1.2);
+      box-shadow: 0 5px 14px rgba(37, 99, 235, 0.45), 0 0 0 4px rgba(37, 99, 235, 0.12);
     }
+
     .tab-active {
-      background-color: #1B365D;
+      background: linear-gradient(135deg, #1E3A8A 0%, #1B365D 100%);
       color: #FFFFFF;
-      box-shadow: 0 4px 12px rgba(27, 54, 93, 0.2);
+      box-shadow: 0 6px 16px -2px rgba(27, 54, 93, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      transform: translateY(-1px);
     }
+
     .custom-scrollbar::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -82,24 +127,39 @@
     }
 
     @keyframes modalPopIn {
-      0% { opacity: 0; transform: translateY(16px) scale(0.97); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
+      0% { opacity: 0; transform: translateY(24px) scale(0.95); filter: blur(4px); }
+      100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
     }
     @keyframes dashboardReveal {
-      0% { opacity: 0; transform: translateY(20px); }
+      0% { opacity: 0; transform: translateY(24px) scale(0.985); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes staggerFadeUp {
+      0% { opacity: 0; transform: translateY(18px); }
       100% { opacity: 1; transform: translateY(0); }
     }
+    @keyframes ambientFloat {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(18px, -14px) scale(1.06); }
+    }
     .animate-modal-in {
-      animation: modalPopIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: modalPopIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     .animate-dashboard-in {
-      animation: dashboardReveal 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: dashboardReveal 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .stagger-1 { animation: staggerFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both; }
+    .stagger-2 { animation: staggerFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both; }
+    .stagger-3 { animation: staggerFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.19s both; }
+    .stagger-4 { animation: staggerFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.26s both; }
+    .ambient-orb {
+      animation: ambientFloat 12s ease-in-out infinite;
     }
     .auth-gate-transition {
-      transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), backdrop-filter 0.45s ease;
+      transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1), backdrop-filter 0.5s ease;
     }
     .auth-card-transition {
-      transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
     }
   </style>
 </head>
@@ -107,20 +167,30 @@
 
   <!-- Toast Notification Box -->
   <div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300">
-    <div id="toastContent" class="px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-bold text-white bg-navy-900 border border-white/15 flex items-center gap-2.5">
+    <div id="toastContent" class="px-4 py-3 rounded-2xl shadow-2xl text-xs sm:text-sm font-bold text-white bg-navy-900/95 backdrop-blur-md border border-white/20 flex items-center gap-2.5">
       <span id="toastIcon">🔔</span>
       <span id="toastText">알림 메시지</span>
     </div>
   </div>
 
   <!-- SECURITY AUTH GATE (LOGIN & SIGNUP) -->
-  <div id="authGate" class="auth-gate-transition fixed inset-0 z-40 bg-gradient-to-br from-navy-950 via-navy-900 to-slate-900 flex items-center justify-center p-4 overflow-y-auto">
-    <div id="authCard" class="auth-card-transition animate-modal-in bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-auto">
-      <div class="bg-navy-900 text-white px-6 py-6 text-center">
-        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold text-blue-200 mb-2">
+  <div id="authGate" class="auth-gate-transition fixed inset-0 z-40 bg-gradient-to-br from-slate-950 via-navy-950 to-navy-900 flex items-center justify-center p-4 overflow-y-auto">
+    <!-- Ambient 3D Depth Orbs -->
+    <div class="pointer-events-none fixed inset-0 overflow-hidden">
+      <div class="ambient-orb absolute -top-24 -left-24 w-96 h-96 rounded-full bg-blue-500/20 blur-3xl"></div>
+      <div class="ambient-orb absolute bottom-0 right-0 w-[28rem] h-[28rem] rounded-full bg-emerald-500/15 blur-3xl" style="animation-delay: -5s;"></div>
+    </div>
+
+    <div id="authCard" class="auth-card-transition animate-modal-in relative bg-white/95 backdrop-blur-xl w-full max-w-md rounded-3xl shadow-[0_28px_70px_-12px_rgba(0,0,0,0.65)] border border-white/40 overflow-hidden my-auto">
+      <div class="bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 text-white px-6 py-6 text-center relative overflow-hidden">
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.14),transparent_60%)]"></div>
+        <div class="relative inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-[11px] font-bold text-blue-200 mb-2 shadow-sm">
           <span id="cloudInitDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
           <span id="cloudInitStatus">보안 잠금 시스템 연결 중...</span>
         </div>
+        <h1 class="relative text-xl font-extrabold tracking-tight">재완·초롱·로아 패밀리 CFP</h1>
+        <p class="relative text-xs text-slate-300 mt-1">승인된 가족 구성원 전용 재무 대시보드</p>
+      </div>
         <h1 class="text-xl font-extrabold tracking-tight">재완·초롱·로아 패밀리 CFP</h1>
         <p class="text-xs text-slate-300 mt-1">승인된 가족 구성원 전용 재무 대시보드</p>
       </div>
@@ -311,19 +381,20 @@
 
   <!-- MAIN DASHBOARD APP -->
   <div id="appShell" class="hidden">
-    <header class="bg-gradient-to-r from-navy-950 via-navy-900 to-navy-800 text-white shadow-lg border-b border-white/10">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+    <header class="relative overflow-hidden bg-gradient-to-r from-navy-950 via-navy-900 to-navy-800 text-white shadow-[0_12px_32px_-8px_rgba(15,35,66,0.45)] border-b border-white/15">
+      <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(59,130,246,0.22),transparent_55%)]"></div>
+      <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div>
             <div class="flex flex-wrap items-center gap-2">
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/15 text-blue-100 border border-white/20">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/15 backdrop-blur-md text-blue-100 border border-white/25 shadow-sm">
                 2026.12 ~ 2032.11 (72개월 마스터 플랜)
               </span>
-              <span id="currentUserBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
+              <span id="currentUserBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 backdrop-blur-md text-emerald-200 border border-emerald-400/35 shadow-sm">
                 👤 재완 (관리자)님 접속 중
               </span>
             </div>
-            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight mt-1">
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight mt-1.5 drop-shadow-sm">
               재완·초롱·로아 패밀리 CFP 마스터 대시보드
             </h1>
             <p class="text-xs sm:text-sm text-slate-300 mt-0.5">
@@ -332,16 +403,16 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-2.5">
-            <button id="adminMenuBtn" onclick="openAdminModal()" class="relative px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-extrabold text-white transition-all flex items-center gap-1.5">
+            <button id="adminMenuBtn" onclick="openAdminModal()" class="relative px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/25 text-xs font-extrabold text-white shadow-sm flex items-center gap-1.5">
               <span>🛡️ 관리자 메뉴</span>
               <span id="headerPendingBadge" class="hidden px-1.5 py-0.2 rounded-full bg-amber-400 text-navy-950 text-[10px] font-black">0</span>
             </button>
 
-            <button onclick="handleLogout()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-slate-200 transition-all">
+            <button onclick="handleLogout()" class="px-3 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 backdrop-blur-md border border-slate-600/80 text-xs font-bold text-slate-200 shadow-sm">
               로그아웃
             </button>
 
-            <div id="statusBanner" class="flex items-center gap-3 px-4 py-2 rounded-xl border transition-all duration-300 bg-emerald-950/60 border-emerald-400/40">
+            <div id="statusBanner" class="flex items-center gap-3 px-4 py-2 rounded-2xl border backdrop-blur-md shadow-lg transition-all duration-300 bg-emerald-950/65 border-emerald-400/45">
               <div id="statusIcon" class="text-xl leading-none">🟢</div>
               <div>
                 <div class="flex items-center gap-2">
@@ -359,47 +430,46 @@
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
       <!-- 4 Top KPI Summary Cards -->
       <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 hover:shadow-md transition-shadow">
+        <div class="surface-card stagger-1 rounded-2xl p-5">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold text-slate-500">2032.11 예상 누적 현금</span>
-            <span id="kpiCashBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">목표 1억 달성</span>
+            <span id="kpiCashBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/60">목표 1억 달성</span>
           </div>
-          <div id="kpiCash" class="text-2xl sm:text-3xl font-extrabold text-navy-900 mt-2">1억 6,320만 원</div>
+          <div id="kpiCash" class="text-2xl sm:text-3xl font-extrabold text-navy-900 mt-2 tracking-tight">1억 6,320만 원</div>
           <div id="kpiCashExact" class="text-xs text-slate-400 mt-1 font-mono">163,200,000원 (초기 800만 포함)</div>
         </div>
 
-        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 hover:shadow-md transition-shadow">
+        <div class="surface-card stagger-2 rounded-2xl p-5">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold text-slate-500">2032.11 예상 주담대 잔액</span>
-            <span id="kpiLoanBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">월납입 감액 적용</span>
+            <span id="kpiLoanBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/60">월납입 감액 적용</span>
           </div>
-          <div id="kpiLoan" class="text-2xl sm:text-3xl font-extrabold text-navy-900 mt-2">1억 6,634만 원</div>
+          <div id="kpiLoan" class="text-2xl sm:text-3xl font-extrabold text-navy-900 mt-2 tracking-tight">1억 6,634만 원</div>
           <div id="kpiInterestSaved" class="text-xs text-emerald-600 font-semibold mt-1">기본 상환 대비 이자 절감</div>
         </div>
 
-        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 hover:shadow-md transition-shadow">
+        <div class="surface-card stagger-3 rounded-2xl p-5">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold text-slate-500">2032.11 예상 총 순자산</span>
-            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-navy-800">아파트 보유 기준</span>
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-navy-800 border border-blue-200/60">아파트 보유 기준</span>
           </div>
-          <div id="kpiNetWorth" class="text-2xl sm:text-3xl font-extrabold text-navy-900 mt-2">6억 8,243만 원</div>
+          <div id="kpiNetWorth" class="text-2xl sm:text-3xl font-extrabold text-navy-900 mt-2 tracking-tight">6억 8,243만 원</div>
           <div id="kpiNetWorthSub" class="text-xs text-slate-500 mt-1">집값 6.5억 + 현금 - 잔여대출 + 차량</div>
         </div>
 
-        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 hover:shadow-md transition-shadow">
+        <div class="surface-card stagger-4 rounded-2xl p-5">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold text-slate-500">이주 예산 차감 후 여유현금</span>
-            <span id="kpiMoveBudgetLabel" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">정착비 1.1억 기준</span>
+            <span id="kpiMoveBudgetLabel" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200/70">정착비 1.1억 기준</span>
           </div>
-          <div id="kpiFreeCash" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-2">+8,227만 원</div>
+          <div id="kpiFreeCash" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-2 tracking-tight">+8,227만 원</div>
           <div class="text-xs text-slate-500 mt-1">집을 매각하지 않고 이주 가능 여력</div>
         </div>
       </section>
 
       <!-- Interactive Control Panel -->
-      <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
-        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-4 border-b border-slate-100">
-          <div>
+      <section class="surface-card rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-4 border-b border-slate-200/70">
             <h2 class="text-base sm:text-lg font-extrabold text-navy-900 flex items-center gap-2">
               <span>🎛️ 실시간 재무 시뮬레이션 컨트롤러 (클라우드 자동 저장)</span>
             </h2>
@@ -488,7 +558,7 @@
       </section>
 
       <!-- Navigation Tabs -->
-      <nav class="flex flex-wrap gap-2 bg-white p-2 rounded-2xl shadow-sm border border-slate-200/80">
+      <nav class="surface-card flex flex-wrap gap-2 p-2 rounded-2xl">
         <button onclick="switchTab('overview')" id="tab-overview" class="tab-active flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all">
           📊 1. 72개월 현금흐름 &amp; 대출 감액 차트
         </button>
@@ -506,26 +576,26 @@
       <!-- TAB 1: OVERVIEW & CHARTS -->
       <div id="view-overview" class="space-y-6">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+          <div class="surface-card rounded-2xl p-5 sm:p-6">
             <div class="flex items-center justify-between mb-4">
               <div>
                 <h3 class="text-base font-extrabold text-navy-900">현금 축적 vs 주담대 잔액 추이 (72개월)</h3>
                 <p class="text-xs text-slate-500">월 납입금 감액 효과가 반영된 누적 현금 및 대출 잔액</p>
               </div>
-              <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700">현금 1억+ 달성</span>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200/60">현금 1억+ 달성</span>
             </div>
             <div class="relative w-full" style="height: 288px;">
               <canvas id="cashVsLoanChart"></canvas>
             </div>
           </div>
 
-          <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+          <div class="surface-card rounded-2xl p-5 sm:p-6">
             <div class="flex items-center justify-between mb-4">
               <div>
                 <h3 class="text-base font-extrabold text-navy-900">매달 줄어드는 기본 월 원리금 곡선 (180만 → 106만)</h3>
                 <p class="text-xs text-slate-500">중도상환할 때마다 다음 회차 기본 월 원리금(원금+이자) 자체가 감소하는 추이</p>
               </div>
-              <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-blue-50 text-navy-800">매월 자동 감액</span>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-blue-50 text-navy-800 border border-blue-200/60">매월 자동 감액</span>
             </div>
             <div class="relative w-full" style="height: 288px;">
               <canvas id="netWorthChart"></canvas>
@@ -534,7 +604,7 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div class="lg:col-span-5 bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+          <div class="surface-card lg:col-span-5 rounded-2xl p-5 sm:p-6">
             <h3 class="text-base font-extrabold text-navy-900 mb-1">현재 재무상태표 (2026.12 기준)</h3>
             <p class="text-xs text-slate-500 mb-4">반영 완료된 재완님 가족 실제 자산·부채 기초 데이터</p>
 
@@ -571,7 +641,7 @@
             </div>
           </div>
 
-          <div class="lg:col-span-7 bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+          <div class="surface-card lg:col-span-7 rounded-2xl p-5 sm:p-6">
             <div class="flex items-center justify-between mb-3">
               <div>
                 <h3 class="text-base font-extrabold text-navy-900">🇺🇸 2032 미국 이주 행정 마일스톤 체크리스트</h3>
@@ -587,7 +657,7 @@
 
       <!-- TAB 2: 72-MONTH CASHFLOW & SCHEDULE -->
       <div id="view-schedule" class="hidden space-y-4">
-        <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+        <div class="surface-card rounded-2xl p-5 sm:p-6">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
             <div>
               <div class="flex flex-wrap items-center gap-2">
@@ -669,7 +739,7 @@
 
       <!-- TAB 3: HOUSE STRATEGY -->
       <div id="view-house" class="hidden space-y-6">
-        <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+        <div class="surface-card rounded-2xl p-5 sm:p-6">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
             <div>
               <h3 class="text-base sm:text-lg font-extrabold text-navy-900">2032년 운정 해솔마을 7단지 롯데캐슬 운영 전략 비교</h3>
@@ -793,7 +863,7 @@
       <!-- TAB 4: CHILD TIMELINE & US MOVE FUND -->
       <div id="view-timeline" class="hidden space-y-6">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div class="lg:col-span-7 bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+          <div class="surface-card lg:col-span-7 rounded-2xl p-5 sm:p-6">
             <h3 class="text-base font-extrabold text-navy-900 mb-1">👶 딸 김로아(2026.11.24생) 성장 로드맵</h3>
             <p class="text-xs text-slate-500 mb-4">부모급여 자동 감소(100만 → 50만 → 아동수당 10만)가 72개월 현금흐름에 자동 연동됩니다.</p>
 
@@ -863,7 +933,7 @@
             </div>
           </div>
 
-          <div class="lg:col-span-5 bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+          <div class="surface-card lg:col-span-5 rounded-2xl p-5 sm:p-6">
             <div class="flex items-center justify-between mb-1">
               <h3 class="text-base font-extrabold text-navy-900">💵 미국 이주 정착 예산표 (수정 가능)</h3>
               <span class="text-xs text-slate-400">단위: 만 원</span>
@@ -2260,6 +2330,9 @@
         if (t === tabName) {
           btn.className = 'tab-active flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all';
           view.classList.remove('hidden');
+          view.classList.remove('animate-dashboard-in');
+          void view.offsetWidth;
+          view.classList.add('animate-dashboard-in');
         } else {
           btn.className = 'flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition-all';
           view.classList.add('hidden');
