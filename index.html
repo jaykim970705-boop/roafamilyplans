@@ -1554,7 +1554,7 @@
         }
         if (Array.isArray(data.moveFundItems) && data.moveFundItems.length > 0 && data.moveFundItems[0]?.label) {
           window.moveFundItems = data.moveFundItems.map((item) => {
-            if (item.id === 'flight' && item.label.includes('편도')) {
+            if (item.id === 'flight' || (item.label && item.label.includes('편도'))) {
               return { ...item, label: '항공권 (재완·초롱·로아 3인 왕복)', amount: item.amount === 500 ? 800 : item.amount };
             }
             return item;
