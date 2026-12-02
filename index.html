@@ -522,10 +522,10 @@
           <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
             <div class="flex items-center justify-between mb-4">
               <div>
-                <h3 class="text-base font-extrabold text-navy-900">월 기본 원리금(원금+이자) 자동 감액 차트</h3>
-                <p class="text-xs text-slate-500">중도상환에 따라 매월 내는 기본 원금·이자와 합계(180만→106만) 변화</p>
+                <h3 class="text-base font-extrabold text-navy-900">매달 줄어드는 기본 월 원리금 곡선 (180만 → 106만)</h3>
+                <p class="text-xs text-slate-500">중도상환할 때마다 다음 회차 기본 월 원리금(원금+이자) 자체가 감소하는 추이</p>
               </div>
-              <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-blue-50 text-navy-800">원금·이자 분리 표시</span>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-blue-50 text-navy-800">매월 자동 감액</span>
             </div>
             <div class="relative h-72 w-full">
               <canvas id="netWorthChart"></canvas>
@@ -1655,22 +1655,22 @@
 
   <!-- Main Financial Engine & UI Logic -->
   <script>
-    var CAR_VALUE = 6500000;
-    var INITIAL_HOUSE = 500000000;
-    var INITIAL_LOAN = 319602267;
-    var ANNUAL_RATE = 0.053;
-    var MONTHLY_RATE = ANNUAL_RATE / 12;
-    var REMAINING_MONTHS = 29 * 12;
-    var BASE_FIXED_PMT = Math.round(
-      (INITIAL_LOAN * MONTHLY_RATE) / (1 - Math.pow(1 + MONTHLY_RATE, -REMAINING_MONTHS))
+    window.CAR_VALUE = 6500000;
+    window.INITIAL_HOUSE = 500000000;
+    window.INITIAL_LOAN = 319602267;
+    window.ANNUAL_RATE = 0.053;
+    window.MONTHLY_RATE = window.ANNUAL_RATE / 12;
+    window.REMAINING_MONTHS = 29 * 12;
+    window.BASE_FIXED_PMT = Math.round(
+      (window.INITIAL_LOAN * window.MONTHLY_RATE) / (1 - Math.pow(1 + window.MONTHLY_RATE, -window.REMAINING_MONTHS))
     );
-    var CAR_INSURANCE_JUNE = 1500000;
+    window.CAR_INSURANCE_JUNE = 1500000;
 
     window.prepayMode = 'payment';
-    var scheduleData = [];
-    var baselineTotalInterest = 0;
-    var cashVsLoanChartInstance = null;
-    var netWorthChartInstance = null;
+    window.scheduleData = [];
+    window.baselineTotalInterest = 0;
+    window.cashVsLoanChartInstance = null;
+    window.netWorthChartInstance = null;
 
     if (!Array.isArray(window.checklistItems) || window.checklistItems.length === 0) {
       window.checklistItems = [
@@ -1682,6 +1682,59 @@
         { id: 6, year: '2030~2031', task: '재완 배우자 초청 영주권(I-130 / IR-1) 접수 및 비자 발급', done: false },
         { id: 7, year: '2032 하반기', task: '운정 아파트 임대(월세/전세) 전환 & 미국 본토 정착 실행', done: false },
       ];
+    }
+
+    if (!Array.isArray(window.moveFundItems) || window.moveFundItems.length === 0) {
+      window.moveFundItems = [
+        { id: 'admin', label: '행정/비자 (CRBA·여권·재완 영주권 수속)', amount: 500 },
+        { id: 'flight', label: '항공권 (재완·초롱·로아 3인 편도)', amount: 500 },
+        { id: 'moving', label: '해외 이사비 (필수 가재도구/육아용품)', amount: 1000 },
+        { id: 'car', label: '미국 현지 중고차 구입비 (SUV/세단)', amount: 1800 },
+        { id: 'housing', label: '초기 주거 보증금 및 가구·가전 정착비', amount: 2200 },
+        { id: 'emergency', label: '초기 6개월 생활 비상 방어자금', amount: 4500 },
+        { id: 'buffer', label: '환율 변동 예비 버퍼', amount: 500 },
+      ];
+    }
+
+    function formatKoreanCurrency(won) {
+      const sign = won < 0 ? '-' : '';
+      const absWon = Math.abs(Math.round(won));
+      const eok = Math.floor(absWon / 100000000);
+      const man = Math.round((absWon % 100000000) / 10000);
+      if (eok > 0 && man > 0) return `${sign}${eok}억 ${man.toLocaleString()}만 원`;
+      if (eok > 0) return `${sign}${eok}억 원`;
+      return `${sign}${man.toLocaleString()}만 원`;
+    }
+
+    function formatExactWon(won) {
+      return `${Math.round(won).toLocaleString()}원`;
+    }
+
+    function getPaymentDateString(monthIndex) {
+      const totalMonths = (2026 * 12 + 11) + (monthIndex - 1);
+      const y = Math.floor(totalMonths / 12);
+      const m = (totalMonths % 12) + 1;
+      const lastDay = new Date(y, m, 0).getDate();
+      const day = Math.min(30, lastDay);
+      return `${y}-${String(m).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    }
+
+    function getParentBenefit(monthIndex) {
+      if (monthIndex <= 12) return 1000000;
+      if (monthIndex <= 24) return 500000;
+      return 100000;
+    }
+
+    function computeBaselineInterest() {
+      let bal = window.INITIAL_LOAN;
+      let totInt = 0;
+      for (let m = 1; m <= 72; m++) {
+        const interest = Math.round(bal * window.MONTHLY_RATE);
+        const principal = Math.min(bal, window.BASE_FIXED_PMT - interest);
+        totInt += interest;
+        bal = Math.max(0, bal - principal);
+      }
+      window.baselineTotalInterest = totInt;
     }
 
     if (!Array.isArray(window.moveFundItems) || window.moveFundItems.length === 0) {
@@ -1830,15 +1883,15 @@
 
       if (document.getElementById('bsInitCash')) {
         document.getElementById('bsInitCash').textContent = formatExactWon(initCash);
-        document.getElementById('bsTotalAssets').textContent = formatExactWon(initCash + CAR_VALUE + INITIAL_HOUSE);
-        document.getElementById('bsNetWorth').textContent = formatExactWon(initCash + CAR_VALUE + INITIAL_HOUSE - INITIAL_LOAN);
+        document.getElementById('bsTotalAssets').textContent = formatExactWon(initCash + window.CAR_VALUE + window.INITIAL_HOUSE);
+        document.getElementById('bsNetWorth').textContent = formatExactWon(initCash + window.CAR_VALUE + window.INITIAL_HOUSE - window.INITIAL_LOAN);
       }
 
-      let loanBalance = INITIAL_LOAN;
+      let loanBalance = window.INITIAL_LOAN;
       let cumulativeCash = initCash;
       let totalInterestPaid = 0;
-      let currentScheduledPmt = BASE_FIXED_PMT;
-      scheduleData = [];
+      let currentScheduledPmt = window.BASE_FIXED_PMT;
+      window.scheduleData = [];
 
       for (let m = 1; m <= 72; m++) {
         const dateStr = getPaymentDateString(m);
@@ -1850,25 +1903,25 @@
         const defaultIncome = jaewanSal + chorongInc + getParentBenefit(m);
         const totalIncome = typeof override.income === 'number' ? override.income : defaultIncome;
 
-        const defaultLiving = fixedLiving + (isJune ? CAR_INSURANCE_JUNE : 0);
+        const defaultLiving = fixedLiving + (isJune ? window.CAR_INSURANCE_JUNE : 0);
         const totalLiving = typeof override.living === 'number' ? override.living : defaultLiving;
 
         const defaultPrepay = (m <= 36 ? prepay1Man : prepay2Man) * 10000;
         const desiredPrepay = typeof override.prepay === 'number' ? override.prepay : defaultPrepay;
 
-        const remTerms = Math.max(1, REMAINING_MONTHS - (m - 1));
+        const remTerms = Math.max(1, window.REMAINING_MONTHS - (m - 1));
         if (loanBalance <= 0) {
           currentScheduledPmt = 0;
         } else if (window.prepayMode === 'payment') {
           // 매달 중도상환이 반영된 직전 잔액(loanBalance)과 남은 만기(remTerms) 기준으로 원리금균등 월 납입금(원금+이자 합계) 자동 감액 재산출
           currentScheduledPmt = Math.round(
-            (loanBalance * MONTHLY_RATE) / (1 - Math.pow(1 + MONTHLY_RATE, -remTerms))
+            (loanBalance * window.MONTHLY_RATE) / (1 - Math.pow(1 + window.MONTHLY_RATE, -remTerms))
           );
         } else {
-          currentScheduledPmt = BASE_FIXED_PMT;
+          currentScheduledPmt = window.BASE_FIXED_PMT;
         }
 
-        const interest = loanBalance > 0 ? Math.round(loanBalance * MONTHLY_RATE) : 0;
+        const interest = loanBalance > 0 ? Math.round(loanBalance * window.MONTHLY_RATE) : 0;
         const actualScheduledPmt = loanBalance > 0 ? Math.min(loanBalance + interest, currentScheduledPmt) : 0;
         const regularPrincipal = Math.max(0, actualScheduledPmt - interest);
         const afterRegularLoan = Math.max(0, loanBalance - regularPrincipal);
@@ -1880,7 +1933,7 @@
         const netCashflow = totalIncome - totalLiving - actualScheduledPmt - actualPrepay;
         cumulativeCash += netCashflow;
 
-        scheduleData.push({
+        window.scheduleData.push({
           month: m,
           year: yearStr,
           date: dateStr,
@@ -1900,14 +1953,14 @@
         });
       }
 
-      const finalRow = scheduleData[scheduleData.length - 1];
+      const finalRow = window.scheduleData[window.scheduleData.length - 1];
       const finalCash = finalRow.cumulativeCash;
       const finalLoan = finalRow.endingLoan;
       const finalHouseWon = housePriceEokMan * 10000000;
-      const finalNetWorth = finalHouseWon + finalCash - finalLoan + CAR_VALUE;
+      const finalNetWorth = finalHouseWon + finalCash - finalLoan + window.CAR_VALUE;
       const moveFundWon = window.moveFundItems.reduce((acc, item) => acc + Number(item.amount || 0), 0) * 10000;
       const freeCashAfterMove = finalCash - moveFundWon;
-      const interestSaved = Math.max(0, baselineTotalInterest - totalInterestPaid);
+      const interestSaved = Math.max(0, window.baselineTotalInterest - totalInterestPaid);
 
       document.getElementById('kpiCash').textContent = formatKoreanCurrency(finalCash);
       document.getElementById('kpiCashExact').textContent = `${formatExactWon(finalCash)} (초기 ${Math.round(initCash / 10000)}만 포함)`;
@@ -1975,8 +2028,8 @@
       const filterYear = document.getElementById('yearFilter').value;
       const tbody = document.getElementById('scheduleTableBody');
       const filtered = filterYear === 'ALL'
-        ? scheduleData
-        : scheduleData.filter((r) => r.year === filterYear);
+        ? window.scheduleData
+        : window.scheduleData.filter((r) => r.year === filterYear);
 
       const canEdit = Boolean(window.isCurrentUserAdmin);
 
@@ -2023,15 +2076,16 @@
     }
 
     function updateCharts() {
-      const labels = scheduleData.map((r) => r.date.slice(0, 7));
-      const cashSeries = scheduleData.map((r) => Math.round(r.cumulativeCash / 10000));
-      const loanSeries = scheduleData.map((r) => Math.round(r.endingLoan / 10000));
-      const pmtSeries = scheduleData.map((r) => Math.round(r.scheduledPmt / 10000));
+      if (typeof Chart === 'undefined' || !Array.isArray(window.scheduleData) || window.scheduleData.length === 0) return;
+      const labels = window.scheduleData.map((r) => r.date.slice(0, 7));
+      const cashSeries = window.scheduleData.map((r) => Math.round(r.cumulativeCash / 10000));
+      const loanSeries = window.scheduleData.map((r) => Math.round(r.endingLoan / 10000));
+      const pmtSeries = window.scheduleData.map((r) => Math.round(r.scheduledPmt / 10000));
 
       const ctx1 = document.getElementById('cashVsLoanChart')?.getContext('2d');
       if (ctx1) {
-        if (cashVsLoanChartInstance) cashVsLoanChartInstance.destroy();
-        cashVsLoanChartInstance = new Chart(ctx1, {
+        if (window.cashVsLoanChartInstance) window.cashVsLoanChartInstance.destroy();
+        window.cashVsLoanChartInstance = new Chart(ctx1, {
           type: 'line',
           data: {
             labels,
@@ -2088,10 +2142,10 @@
 
       const ctx2 = document.getElementById('netWorthChart')?.getContext('2d');
       if (ctx2) {
-        if (netWorthChartInstance) netWorthChartInstance.destroy();
-        const principalSeries = scheduleData.map((r) => Math.round(r.regularPrincipal / 10000));
-        const interestSeries = scheduleData.map((r) => Math.round(r.interest / 10000));
-        netWorthChartInstance = new Chart(ctx2, {
+        if (window.netWorthChartInstance) window.netWorthChartInstance.destroy();
+        const principalSeries = window.scheduleData.map((r) => Math.round(r.regularPrincipal / 10000));
+        const interestSeries = window.scheduleData.map((r) => Math.round(r.interest / 10000));
+        window.netWorthChartInstance = new Chart(ctx2, {
           type: 'line',
           data: {
             labels,
@@ -2253,8 +2307,8 @@
     });
 
     window.addEventListener('resize', () => {
-      if (cashVsLoanChartInstance) cashVsLoanChartInstance.resize();
-      if (netWorthChartInstance) netWorthChartInstance.resize();
+      if (window.cashVsLoanChartInstance) window.cashVsLoanChartInstance.resize();
+      if (window.netWorthChartInstance) window.netWorthChartInstance.resize();
     });
   </script>
 </body>
