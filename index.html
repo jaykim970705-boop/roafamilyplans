@@ -1553,10 +1553,10 @@
           window.moveFundItems = data.moveFundItems;
           if (typeof window.renderMoveFundList === 'function') window.renderMoveFundList();
         }
-        if (data.prepayMode === 'payment' || data.prepayMode === 'period') {
-          if (typeof window.setPrepayMode === 'function') window.setPrepayMode(data.prepayMode, false);
-        } else {
-          if (typeof window.setPrepayMode === 'function') window.setPrepayMode('payment', false);
+        // 기본 모드는 항상 'payment' (만기 유지 · 월 납입금 감액형: 180만 -> 106만) 우선 보장
+        const targetMode = (data.prepayMode === 'period') ? 'period' : 'payment';
+        if (typeof window.setPrepayMode === 'function') {
+          window.setPrepayMode(targetMode, false);
         }
       } finally {
         isApplyingRemoteUpdate = false;
@@ -1568,76 +1568,85 @@
       loadSavedCredentials();
       updateGoogleDeviceUI();
 
-      try {
-        const localPlanRaw = localStorage.getItem('jaewan_cfp_plan_state_v2');
-        if (localPlanRaw) applyPlanState(JSON.parse(localPlanRaw));
-      } catch (e) {}
+      // 하단 금융 엔진 스크립트가 모두 로드된 뒤 실행되도록 보장
+      const bootSessionAndCloud = async () => {
+        try {
+          const localPlanRaw = localStorage.getItem('jaewan_cfp_plan_state_v2');
+          if (localPlanRaw) applyPlanState(JSON.parse(localPlanRaw));
+        } catch (e) {}
 
-      try {
-        const savedSessionRaw = sessionStorage.getItem(SESSION_KEY);
-        if (savedSessionRaw) {
-          const parsedSess = JSON.parse(savedSessionRaw);
-          const m = allMembers[parsedSess.username];
-          if (m && m.status === 'approved') {
-            if (m.role !== 'admin' || isGoogleTrustedDevice()) {
-              enterDashboard(m, false);
+        try {
+          const savedSessionRaw = sessionStorage.getItem(SESSION_KEY);
+          if (savedSessionRaw) {
+            const parsedSess = JSON.parse(savedSessionRaw);
+            const m = allMembers[parsedSess.username];
+            if (m && m.status === 'approved') {
+              if (m.role !== 'admin' || isGoogleTrustedDevice()) {
+                enterDashboard(m, false);
+              }
             }
           }
-        }
-      } catch (e) {}
+        } catch (e) {}
 
-      const dot = document.getElementById('cloudInitDot');
-      const statusTxt = document.getElementById('cloudInitStatus');
+        const dot = document.getElementById('cloudInitDot');
+        const statusTxt = document.getElementById('cloudInitStatus');
 
-      if (!hasFirebaseConfig) {
-        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-        if (statusTxt) statusTxt.textContent = '보안 잠금 활성화됨 (로컬 저장 모드)';
-        return;
-      }
-
-      try {
-        const app = initializeApp(activeFirebaseConfig);
-        auth = getAuth(app);
-        db = getFirestore(app);
-
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
-
-        onAuthStateChanged(auth, async (user) => {
-          if (!user) return;
-          firebaseUser = user;
-          cloudReady = true;
-
+        if (!hasFirebaseConfig) {
           if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-          if (statusTxt) statusTxt.textContent = '클라우드 실시간 보안 동기화 연결됨';
+          if (statusTxt) statusTxt.textContent = '보안 잠금 활성화됨 (로컬 저장 모드)';
+          return;
+        }
 
-          try {
-            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'family_members', 'jaykim970705'), allMembers.jaykim970705, { merge: true });
-          } catch (err) {}
+        try {
+          const app = initializeApp(activeFirebaseConfig);
+          auth = getAuth(app);
+          db = getFirestore(app);
 
-          onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'family_members'), (snap) => {
-            snap.forEach((docSnap) => {
-              const d = docSnap.data();
-              if (d && d.username) {
-                allMembers[d.username] = d;
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+
+          onAuthStateChanged(auth, async (user) => {
+            if (!user) return;
+            firebaseUser = user;
+            cloudReady = true;
+
+            if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+            if (statusTxt) statusTxt.textContent = '클라우드 실시간 보안 동기화 연결됨';
+
+            try {
+              await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'family_members', 'jaykim970705'), allMembers.jaykim970705, { merge: true });
+            } catch (err) {}
+
+            onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'family_members'), (snap) => {
+              snap.forEach((docSnap) => {
+                const d = docSnap.data();
+                if (d && d.username) {
+                  allMembers[d.username] = d;
+                }
+              });
+              saveLocalMembersBackup();
+              renderAdminMemberList();
+            });
+
+            onSnapshot(doc(db, 'artifacts', appId, 'public', 'data', 'family_plan', 'master'), (docSnap) => {
+              if (docSnap.exists()) {
+                applyPlanState(docSnap.data());
               }
             });
-            saveLocalMembersBackup();
-            renderAdminMemberList();
           });
+        } catch (err) {
+          if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+          if (statusTxt) statusTxt.textContent = '보안 잠금 활성화됨';
+        }
+      };
 
-          onSnapshot(doc(db, 'artifacts', appId, 'public', 'data', 'family_plan', 'master'), (docSnap) => {
-            if (docSnap.exists()) {
-              applyPlanState(docSnap.data());
-            }
-          });
-        });
-      } catch (err) {
-        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-        if (statusTxt) statusTxt.textContent = '보안 잠금 활성화됨';
+      if (document.readyState === 'loading') {
+        window.addEventListener('DOMContentLoaded', bootSessionAndCloud);
+      } else {
+        bootSessionAndCloud();
       }
     }
 
@@ -1646,31 +1655,22 @@
 
   <!-- Main Financial Engine & UI Logic -->
   <script>
-    const CAR_VALUE = 6500000;
-    const INITIAL_HOUSE = 500000000;
-    const INITIAL_LOAN = 319602267;
-    const ANNUAL_RATE = 0.053;
-    const MONTHLY_RATE = ANNUAL_RATE / 12;
-    const REMAINING_MONTHS = 29 * 12;
-    const BASE_FIXED_PMT = Math.round(
+    var CAR_VALUE = 6500000;
+    var INITIAL_HOUSE = 500000000;
+    var INITIAL_LOAN = 319602267;
+    var ANNUAL_RATE = 0.053;
+    var MONTHLY_RATE = ANNUAL_RATE / 12;
+    var REMAINING_MONTHS = 29 * 12;
+    var BASE_FIXED_PMT = Math.round(
       (INITIAL_LOAN * MONTHLY_RATE) / (1 - Math.pow(1 + MONTHLY_RATE, -REMAINING_MONTHS))
     );
-    const CAR_INSURANCE_JUNE = 1500000;
+    var CAR_INSURANCE_JUNE = 1500000;
 
     window.prepayMode = 'payment';
-    let scheduleData = [];
-    let baselineTotalInterest = 0;
-    let cashVsLoanChartInstance = null;
-    let netWorthChartInstance = null;
-
-    if (!Array.isArray(window.checklistItems) || window.checklistItems.length === 0) {
-      window.checklistItems = [
-        { id: 1, year: '2026 완료', task: '혼인신고 · 딸 김로아 출생신고 · 운정 롯데캐슬 매입', done: true },
-        { id: 2, year: '2026.12', task: '수협은행 주담대(3.19억) 상환 개시 & 현금흐름 루틴 정착', done: true },
-        { id: 3, year: '2027 상반기', task: '주한미국대사관 김로아 해외출생증명서(CRBA) 신청', done: false },
-        { id: 4, year: '2027 상반기', task: '김로아 미국 여권(US Passport) & 사회보장번호(SSN) 수령', done: false },
-        { id: 5, year: '2028~2029', task: '초롱 복직 후 누적 현금 1억 원 1차 마일스톤 달성', done: false },
-        { id: 6, year: '2030~2031', task: '재완 배우자 초청 영주권(I-130 / IR-1) 접수 및 비자 발급', done: false },
+    var scheduleData = [];
+    var baselineTotalInterest = 0;
+    var cashVsLoanChartInstance = null;
+    var netWorthChartInstance = null;
         { id: 7, year: '2032 하반기', task: '운정 아파트 임대(월세/전세) 전환 & 미국 본토 정착 실행', done: false },
       ];
     }
@@ -1851,6 +1851,7 @@
         if (loanBalance <= 0) {
           currentScheduledPmt = 0;
         } else if (window.prepayMode === 'payment') {
+          // 매달 중도상환이 반영된 직전 잔액(loanBalance)과 남은 만기(remTerms) 기준으로 원리금균등 월 납입금(원금+이자 합계) 자동 감액 재산출
           currentScheduledPmt = Math.round(
             (loanBalance * MONTHLY_RATE) / (1 - Math.pow(1 + MONTHLY_RATE, -remTerms))
           );
