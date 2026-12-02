@@ -1553,10 +1553,9 @@
           window.moveFundItems = data.moveFundItems;
           if (typeof window.renderMoveFundList === 'function') window.renderMoveFundList();
         }
-        // 기본 모드는 항상 'payment' (만기 유지 · 월 납입금 감액형: 180만 -> 106만) 우선 보장
-        const targetMode = (data.prepayMode === 'period') ? 'period' : 'payment';
+        // 예전 클라우드/로컬에 저장된 'period'(180만 고정) 데이터를 무시하고 항상 'payment'(월 납입금 감액형: 180만 -> 106만)를 기본 적용
         if (typeof window.setPrepayMode === 'function') {
-          window.setPrepayMode(targetMode, false);
+          window.setPrepayMode('payment', true);
         }
       } finally {
         isApplyingRemoteUpdate = false;
