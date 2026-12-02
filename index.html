@@ -689,10 +689,10 @@
           <div class="surface-card rounded-xl p-5 sm:p-6">
             <div class="flex items-center justify-between mb-4">
               <div>
-                <h3 class="text-sm sm:text-base font-bold text-white">유동성 현금 축적 vs 주담대 원금 추이 (72개월)</h3>
-                <p class="text-xs text-slate-400">월 납입금 감액 효과가 반영된 누적 현금 및 잔여 부채</p>
+                <h3 id="pmtChartTitle" class="text-sm sm:text-base font-bold text-white">회차별 기본 월 원리금 감액 곡선 (180만 → 106만)</h3>
+                <p class="text-xs text-slate-400">중도상환에 따른 다음 회차 기본 월 원리금(원금+이자) 감소 추이</p>
               </div>
-              <span class="text-[11px] font-bold px-2.5 py-1 rounded bg-teal-500/15 text-teal-300 border border-teal-500/30">3D DEPTH VIEW</span>
+              <span id="pmtChartBadge" class="text-[11px] font-bold px-2.5 py-1 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">원리금 자동 감액</span>
             </div>
             <div class="relative w-full" style="height: 288px;">
               <canvas id="cashVsLoanChart"></canvas>
@@ -2113,7 +2113,20 @@
       document.getElementById('kpiFreeCash').className = `text-2xl sm:text-[26px] font-extrabold mt-2.5 tracking-tight ${freeCashAfterMove >= 0 ? 'text-teal-400' : 'text-rose-400'}`;
 
       const finalMonthlyMan = Math.round(finalRow.scheduledPmt / 10000);
+      const firstMonthlyMan = Math.round((window.scheduleData[0]?.scheduledPmt || window.BASE_FIXED_PMT) / 10000);
       document.getElementById('finalMonthlyPmtBadge').textContent = `72회차 기본원리금: ${finalMonthlyMan.toLocaleString()}만 원`;
+
+      const pmtChartTitle = document.getElementById('pmtChartTitle');
+      const pmtChartBadge = document.getElementById('pmtChartBadge');
+      if (pmtChartTitle) {
+        if (window.prepayMode === 'payment') {
+          pmtChartTitle.textContent = `회차별 기본 월 원리금 감액 곡선 (${firstMonthlyMan.toLocaleString()}만 → ${finalMonthlyMan.toLocaleString()}만)`;
+          if (pmtChartBadge) pmtChartBadge.textContent = '원리금 자동 감액';
+        } else {
+          pmtChartTitle.textContent = `회차별 기본 월 원리금 추이 (${firstMonthlyMan.toLocaleString()}만 고정형)`;
+          if (pmtChartBadge) pmtChartBadge.textContent = '기간 단축형';
+        }
+      }
 
       const statusBanner = document.getElementById('statusBanner');
       const statusIcon = document.getElementById('statusIcon');
