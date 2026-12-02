@@ -1549,10 +1549,10 @@
           window.moveFundItems = data.moveFundItems;
           if (typeof window.renderMoveFundList === 'function') window.renderMoveFundList();
         }
-        if (data.prepayMode) {
+        if (data.prepayMode === 'payment' || data.prepayMode === 'period') {
           if (typeof window.setPrepayMode === 'function') window.setPrepayMode(data.prepayMode, false);
         } else {
-          if (typeof window.updateSimulation === 'function') window.updateSimulation(false);
+          if (typeof window.setPrepayMode === 'function') window.setPrepayMode('payment', false);
         }
       } finally {
         isApplyingRemoteUpdate = false;
@@ -1788,211 +1788,11 @@
       document.getElementById('returnMonthSlider').value = 15;
       document.getElementById('chorongSalarySlider').value = 300;
       document.getElementById('housePriceSlider').value = 65;
-      document.getElementById('monthlyRentInput').value = 160;
+      if (document.getElementById('monthlyRentInput')) document.getElementById('monthlyRentInput').value = 160;
+      window.monthlyOverrides = {};
       window.setPrepayMode('payment', true);
-    };
-
-    window.updateSimulation = function(shouldSave = false) {
-      const prepay1 = Number(document.getElementById('prepay1Slider').value) * 10000;
-      const prepay2 = Number(document.getElementById('prepay2Slider').value) * 10000;
-      const returnMonth = Number(document.getElementById('returnMonthSlider').value);
-      const chorongPostSalary = Number(document.getElementById('chorongSalarySlider').value) * 10000;
-      const housePrice2032 = Number(document.getElementById('housePriceSlider').value) * 10000000;
-      const monthlyRent = Number(document.getElementById('monthlyRentInput')?.value || 160) * 10000;
-
-      document.getElementById('prepay1Val').textContent = `${(prepay1 / 10000).toLocaleString()}만 원`;
-      document.getElementById('prepay2Val').textContent = `${(prepay2 / 10000).toLocaleString()}만 원`;
-      const retDate = getPaymentDateString(returnMonth).slice(2, 7).replace('-', '.');
-      document.getElementById('returnMonthVal').textContent = `${returnMonth}회차 (${retDate})`;
-      document.getElementById('chorongSalaryVal').textContent = `${(chorongPostSalary / 10000).toLocaleString()}만 원`;
-      document.getElementById('housePriceVal').textContent = `${(housePrice2032 / 100000000).toFixed(1)}억 원`;
-
-      const totalMoveFundMan = window.moveFundItems.reduce((acc, item) => acc + Number(item.amount || 0), 0);
-      const totalMoveFund = totalMoveFundMan * 10000;
-
-      const baseInitCash = window.baseAssumptions?.initialCash ?? 8000000;
-      const baseJaewanSal = window.baseAssumptions?.jaewanSalary ?? 5500000;
-      const baseChorongLeave = window.baseAssumptions?.chorongLeavePay ?? 2200000;
-      const baseFixedLiving = window.baseAssumptions?.fixedLivingCost ?? 2850000;
-
-      const bsInitCashEl = document.getElementById('bsInitCash');
-      const bsTotalAssetsEl = document.getElementById('bsTotalAssets');
-      const bsNetWorthEl = document.getElementById('bsNetWorth');
-      if (bsInitCashEl) bsInitCashEl.textContent = formatExactWon(baseInitCash);
-      if (bsTotalAssetsEl) bsTotalAssetsEl.textContent = formatExactWon(baseInitCash + CAR_VALUE + INITIAL_HOUSE);
-      if (bsNetWorthEl) bsNetWorthEl.textContent = formatExactWon(baseInitCash + CAR_VALUE + INITIAL_HOUSE - INITIAL_LOAN);
-
-      scheduleData = [];
-      let currentLoan = INITIAL_LOAN;
-      let cumulativeCash = baseInitCash;
-      let totalInterestPaid = 0;
-
-      for (let m = 1; m <= 72; m++) {
-        const dateStr = getPaymentDateString(m);
-        const monthNum = Number(dateStr.split('-')[1]);
-        const ov = (window.monthlyOverrides && window.monthlyOverrides[m]) ? window.monthlyOverrides[m] : {};
-
-        const chorongInc = m >= returnMonth ? chorongPostSalary : baseChorongLeave;
-        const benefitInc = getParentBenefit(m);
-        const defaultIncome = baseJaewanSal + chorongInc + benefitInc;
-        const totalIncome = typeof ov.income === 'number' ? ov.income : defaultIncome;
-
-        const carIns = monthNum === 6 ? CAR_INSURANCE_JUNE : 0;
-        const defaultLiving = baseFixedLiving + carIns;
-        const totalLiving = typeof ov.living === 'number' ? ov.living : defaultLiving;
-
-        let scheduledPmt = 0;
-        let interest = 0;
-        let scheduledPrincipal = 0;
-        let extraPrepay = 0;
-
-        if (currentLoan > 0) {
-          interest = Math.round(currentLoan * MONTHLY_RATE);
-          if (window.prepayMode === 'period') {
-            scheduledPmt = Math.min(currentLoan + interest, BASE_FIXED_PMT);
-          } else {
-            const remTerm = Math.max(1, REMAINING_MONTHS - (m - 1));
-            const recalculated = Math.round(
-              (currentLoan * MONTHLY_RATE) / (1 - Math.pow(1 + MONTHLY_RATE, -remTerm))
-            );
-            scheduledPmt = Math.min(currentLoan + interest, recalculated);
-          }
-          scheduledPrincipal = Math.max(0, scheduledPmt - interest);
-          const afterScheduled = Math.max(0, currentLoan - scheduledPrincipal);
-
-          const plannedPrepay = typeof ov.prepay === 'number' ? ov.prepay : (m <= 36 ? prepay1 : prepay2);
-          extraPrepay = Math.min(afterScheduled, plannedPrepay);
-        }
-
-        const endingLoan = Math.max(0, currentLoan - scheduledPrincipal - extraPrepay);
-        const netCashflow = totalIncome - totalLiving - scheduledPmt - extraPrepay;
-        cumulativeCash += netCashflow;
-        totalInterestPaid += interest;
-
-        scheduleData.push({
-          month: m,
-          date: dateStr,
-          year: dateStr.slice(0, 4),
-          isJune: monthNum === 6,
-          totalIncome,
-          totalLiving,
-          scheduledPmt,
-          interest,
-          scheduledPrincipal,
-          extraPrepay,
-          netCashflow,
-          cumulativeCash,
-          endingLoan,
-          isCustomIncome: typeof ov.income === 'number',
-          isCustomLiving: typeof ov.living === 'number',
-          isCustomPrepay: typeof ov.prepay === 'number',
-        });
-
-        currentLoan = endingLoan;
-      }
-
-      const finalRow = scheduleData[71];
-      const finalCash = finalRow.cumulativeCash;
-      const finalLoan = finalRow.endingLoan;
-      const interestSaved = Math.max(0, baselineTotalInterest - totalInterestPaid);
-      const netWorth2032 = housePrice2032 + finalCash + CAR_VALUE - finalLoan;
-      const freeCashAfterMove = finalCash - totalMoveFund;
-
-      const pmtBadgeEl = document.getElementById('finalMonthlyPmtBadge');
-      if (pmtBadgeEl) {
-        pmtBadgeEl.textContent = `72회차 기본원리금: ${formatKoreanCurrency(finalRow.scheduledPmt)}`;
-      }
-
-      document.getElementById('kpiCash').textContent = formatKoreanCurrency(finalCash);
-      document.getElementById('kpiCashExact').textContent = `${formatExactWon(finalCash)} (초기 ${formatKoreanCurrency(baseInitCash)} 포함)`;
-
-      const cashBadge = document.getElementById('kpiCashBadge');
-      if (finalCash >= 100000000) {
-        cashBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700';
-        cashBadge.textContent = '목표 1억 달성';
-      } else {
-        cashBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700';
-        cashBadge.textContent = '1억 미달 주의';
-      }
-
-      document.getElementById('kpiLoan').textContent = formatKoreanCurrency(finalLoan);
-      document.getElementById('kpiInterestSaved').textContent = `무상환 대비 이자 ${formatKoreanCurrency(interestSaved)} 절감`;
-
-      const loanBadge = document.getElementById('kpiLoanBadge');
-      if (finalLoan <= 170000000) {
-        loanBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700';
-        loanBadge.textContent = '목표 감축 순항';
-      } else {
-        loanBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700';
-        loanBadge.textContent = '잔액 점검 필요';
-      }
-
-      document.getElementById('kpiNetWorth').textContent = formatKoreanCurrency(netWorth2032);
-      document.getElementById('kpiNetWorthSub').textContent = `집값 ${(housePrice2032 / 100000000).toFixed(1)}억 + 현금 ${formatKoreanCurrency(finalCash)} - 대출`;
-
-      document.getElementById('kpiMoveBudgetLabel').textContent = `정착비 ${formatKoreanCurrency(totalMoveFund)} 기준`;
-      const freeCashEl = document.getElementById('kpiFreeCash');
-      freeCashEl.textContent = `${freeCashAfterMove >= 0 ? '+' : ''}${formatKoreanCurrency(freeCashAfterMove)}`;
-      freeCashEl.className = `text-2xl sm:text-3xl font-extrabold mt-2 ${freeCashAfterMove >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
-
-      const statusBanner = document.getElementById('statusBanner');
-      const statusIcon = document.getElementById('statusIcon');
-      const statusLabel = document.getElementById('statusLabel');
-      const statusDesc = document.getElementById('statusDesc');
-
-      if (finalCash >= totalMoveFund && finalLoan <= 180000000) {
-        statusBanner.className = 'flex items-center gap-3 px-4 py-2 rounded-xl border transition-all duration-300 bg-emerald-950/60 border-emerald-400/40';
-        statusIcon.textContent = '🟢';
-        statusLabel.className = 'text-xs sm:text-sm font-extrabold text-emerald-300';
-        statusLabel.textContent = 'GREEN (무매각 이주 가능)';
-        statusDesc.textContent = `정착비 충당 후 ${formatKoreanCurrency(freeCashAfterMove)} 여유`;
-      } else if (finalCash >= 100000000 || finalLoan <= 200000000) {
-        statusBanner.className = 'flex items-center gap-3 px-4 py-2 rounded-xl border transition-all duration-300 bg-amber-950/60 border-amber-400/40';
-        statusIcon.textContent = '🟡';
-        statusLabel.className = 'text-xs sm:text-sm font-extrabold text-amber-300';
-        statusLabel.textContent = 'YELLOW (임대보증금 병행)';
-        statusDesc.textContent = '반전세 보증금 5천만 원 활용 시 즉시 이주 가능';
-      } else {
-        statusBanner.className = 'flex items-center gap-3 px-4 py-2 rounded-xl border transition-all duration-300 bg-rose-950/60 border-rose-400/40';
-        statusIcon.textContent = '🔴';
-        statusLabel.className = 'text-xs sm:text-sm font-extrabold text-rose-300';
-        statusLabel.textContent = 'RED (현금흐름 재조정 필요)';
-        statusDesc.textContent = '중도상환액을 낮추어 현금 비중을 확보하세요';
-      }
-
-      document.getElementById('houseTabPriceText').textContent = `${(housePrice2032 / 100000000).toFixed(1)}억`;
-      document.getElementById('houseTabLoanText').textContent = formatKoreanCurrency(finalLoan);
-
-      const sellCosts = Math.round(housePrice2032 * 0.02);
-      const c1NetHouse = housePrice2032 - finalLoan - sellCosts;
-      const c1Total = finalCash + c1NetHouse;
-      document.getElementById('c1Price').textContent = formatKoreanCurrency(housePrice2032);
-      document.getElementById('c1Deduction').textContent = `-${formatKoreanCurrency(finalLoan + sellCosts)}`;
-      document.getElementById('c1TotalCash').textContent = formatKoreanCurrency(c1Total);
-
-      const jeonseDeposit = 350000000;
-      const c2Total = finalCash + (jeonseDeposit - finalLoan);
-      document.getElementById('c2LoanPayoff').textContent = `-${formatKoreanCurrency(finalLoan)}`;
-      document.getElementById('c2TotalCash').textContent = formatKoreanCurrency(c2Total);
-
-      const wolseDeposit = 50000000;
-      const c3Total = finalCash + wolseDeposit;
-      const c3Free = c3Total - totalMoveFund;
-      const remainingPmt = finalRow.scheduledPmt;
-      const c3MonthlyDiff = monthlyRent - remainingPmt;
-
-      document.getElementById('c3RentTitle').textContent = (monthlyRent / 10000).toLocaleString();
-      document.getElementById('c3TotalCash').textContent = formatKoreanCurrency(c3Total);
-      document.getElementById('c3FreeCash').textContent = `${c3Free >= 0 ? '+' : ''}${formatKoreanCurrency(c3Free)}`;
-      const c3NetEl = document.getElementById('c3MonthlyNet');
-      c3NetEl.textContent = `${c3MonthlyDiff >= 0 ? '+' : ''}${formatKoreanCurrency(c3MonthlyDiff)} / 월`;
-      c3NetEl.className = `font-extrabold ${c3MonthlyDiff >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
-
-      renderScheduleTable();
-      updateCharts();
-
-      if (shouldSave && typeof window.saveCloudPlanState === 'function') {
-        window.saveCloudPlanState(false);
+      if (typeof window.showToast === 'function') {
+        window.showToast('① 만기 유지(월 납입금 감액형: 180만 → 106만) 기본값으로 복구되었습니다!', '📉');
       }
     };
 
