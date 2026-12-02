@@ -904,7 +904,7 @@
 
     const DEFAULT_MOVE_FUND_ITEMS = [
       { id: 'admin', label: '행정/비자 (CRBA·여권·재완 영주권 수속)', amount: 500 },
-      { id: 'flight', label: '항공권 (재완·초롱·로아 3인 편도)', amount: 500 },
+      { id: 'flight', label: '항공권 (재완·초롱·로아 3인 왕복)', amount: 800 },
       { id: 'moving', label: '해외 이사비 (필수 가재도구/육아용품)', amount: 1000 },
       { id: 'car', label: '미국 현지 중고차 구입비 (SUV/세단)', amount: 1800 },
       { id: 'housing', label: '초기 주거 보증금 및 가구·가전 정착비', amount: 2200 },
@@ -1553,7 +1553,12 @@
           if (typeof window.renderChecklist === 'function') window.renderChecklist();
         }
         if (Array.isArray(data.moveFundItems) && data.moveFundItems.length > 0 && data.moveFundItems[0]?.label) {
-          window.moveFundItems = data.moveFundItems;
+          window.moveFundItems = data.moveFundItems.map((item) => {
+            if (item.id === 'flight' && item.label.includes('편도')) {
+              return { ...item, label: '항공권 (재완·초롱·로아 3인 왕복)', amount: item.amount === 500 ? 800 : item.amount };
+            }
+            return item;
+          });
           if (typeof window.renderMoveFundList === 'function') window.renderMoveFundList();
         }
         if (typeof window.setPrepayMode === 'function') {
@@ -1688,7 +1693,7 @@
     if (!Array.isArray(window.moveFundItems) || window.moveFundItems.length === 0) {
       window.moveFundItems = [
         { id: 'admin', label: '행정/비자 (CRBA·여권·재완 영주권 수속)', amount: 500 },
-        { id: 'flight', label: '항공권 (재완·초롱·로아 3인 편도)', amount: 500 },
+        { id: 'flight', label: '항공권 (재완·초롱·로아 3인 왕복)', amount: 800 },
         { id: 'moving', label: '해외 이사비 (필수 가재도구/육아용품)', amount: 1000 },
         { id: 'car', label: '미국 현지 중고차 구입비 (SUV/세단)', amount: 1800 },
         { id: 'housing', label: '초기 주거 보증금 및 가구·가전 정착비', amount: 2200 },
