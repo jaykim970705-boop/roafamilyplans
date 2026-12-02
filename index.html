@@ -1305,12 +1305,16 @@
           authGate.classList.add('hidden');
           appShell.classList.remove('hidden');
           appShell.classList.add('animate-dashboard-in');
-          window.updateSimulation(false);
+          requestAnimationFrame(() => {
+            window.updateSimulation(false);
+          });
         }, 380);
       } else {
         authGate.classList.add('hidden');
         appShell.classList.remove('hidden');
-        window.updateSimulation(false);
+        requestAnimationFrame(() => {
+          window.updateSimulation(false);
+        });
       }
       renderAdminMemberList();
     }
@@ -2223,6 +2227,11 @@
       window.renderChecklist();
       window.renderMoveFundList();
       window.updateSimulation(false);
+    });
+
+    window.addEventListener('resize', () => {
+      if (cashVsLoanChartInstance) cashVsLoanChartInstance.resize();
+      if (netWorthChartInstance) netWorthChartInstance.resize();
     });
   </script>
 </body>
