@@ -1,0 +1,1868 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jae-wan Family CFP Master Plan (2026.12 ~ 2032.11)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Google Fonts: Noto Sans KR & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans KR"', 'Inter', 'sans-serif'],
+            mono: ['Inter', 'monospace'],
+          },
+          colors: {
+            navy: {
+              800: '#1E3A8A',
+              900: '#1B365D',
+              950: '#0F2342',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F8FAFC;
+      color: #1E293B;
+      font-feature-settings: "tnum" on, "lnum" on;
+    }
+    /* Custom Range Slider Styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: #CBD5E1;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #1B365D;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(15, 35, 66, 0.35);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    .tab-active {
+      background-color: #1B365D;
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(27, 54, 93, 0.2);
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #F1F5F9;
+      border-radius: 8px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 8px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+
+    /* Smooth Transition Animations */
+    @keyframes modalPopIn {
+      0% {
+        opacity: 0;
+        transform: translateY(16px) scale(0.97);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    @keyframes dashboardReveal {
+      0% {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-modal-in {
+      animation: modalPopIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .animate-dashboard-in {
+      animation: dashboardReveal 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .auth-gate-transition {
+      transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), backdrop-filter 0.45s ease;
+    }
+    .auth-card-transition {
+      transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-blue-100 selection:text-navy-900">
+
+  <!-- Toast Notification Box (No alert/confirm used) -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300">
+    <div id="toastContent" class="px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-bold text-white bg-navy-900 border border-white/15 flex items-center gap-2.5">
+      <span id="toastIcon">🔔</span>
+      <span id="toastText">알림 메시지</span>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SECURITY GATE: LOGIN & MEMBER REGISTRATION SCREEN                     -->
+  <!-- ===================================================================== -->
+  <div id="authGate" class="auth-gate-transition fixed inset-0 z-40 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+    <div id="authCard" class="auth-card-transition animate-modal-in bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-auto">
+      <!-- Top Card Header -->
+      <div class="bg-navy-900 text-white p-6 text-center">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 mb-2">
+          <span id="cloudInitDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="cloudInitStatus">클라우드 보안 서버 연결 중...</span>
+        </div>
+        <h2 class="text-xl font-extrabold tracking-tight">재완·초롱·로아 패밀리 CFP</h2>
+        <p class="text-xs text-slate-300 mt-1">승인된 가족 구성원 전용 2032 미국 이주 재무 시스템</p>
+      </div>
+
+      <!-- Auth Mode Switch Tabs -->
+      <div class="grid grid-cols-2 border-b border-slate-200 bg-slate-50 text-xs font-extrabold">
+        <button id="authTabLogin" onclick="switchAuthTab('login')" class="py-3.5 text-navy-900 border-b-2 border-navy-900 bg-white transition-all">
+          🔐 가족 로그인
+        </button>
+        <button id="authTabSignup" onclick="switchAuthTab('signup')" class="py-3.5 text-slate-500 hover:text-navy-900 transition-all">
+          ✍️ 가족 회원가입 신청
+        </button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="loginForm" onsubmit="handleLogin(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">아이디</label>
+          <input id="loginId" type="text" required placeholder="아이디를 입력하세요"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-navy-900" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">비밀번호</label>
+          <input id="loginPw" type="password" required placeholder="비밀번호를 입력하세요"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-navy-900" />
+        </div>
+
+        <div id="loginFeedback" class="hidden text-xs font-bold px-3.5 py-2.5 rounded-xl"></div>
+
+        <button type="submit" id="loginSubmitBtn" class="w-full py-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-extrabold text-sm shadow-md transition-all">
+          대시보드 접속하기
+        </button>
+
+        <p class="text-[11px] text-center text-slate-400">
+          승인된 가족 계정으로만 열람할 수 있습니다.
+        </p>
+      </form>
+
+      <!-- Signup Request Form -->
+      <form id="signupForm" onsubmit="handleSignup(event)" class="hidden p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">가족 호칭 / 이름</label>
+          <input id="signupName" type="text" required placeholder="예: 초롱 (아내)"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-navy-900" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">사용할 아이디</label>
+          <input id="signupId" type="text" required placeholder="영문/숫자 아이디 (예: chorong)"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-navy-900" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">사용할 비밀번호</label>
+          <input id="signupPw" type="password" required placeholder="비밀번호 설정"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-navy-900" />
+        </div>
+
+        <div id="signupFeedback" class="hidden text-xs font-bold px-3.5 py-2.5 rounded-xl"></div>
+
+        <button type="submit" id="signupSubmitBtn" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-md transition-all">
+          가입 신청하기 (관리자 승인 요청)
+        </button>
+        <p class="text-[11px] text-center text-slate-400">
+          가입 신청 즉시 관리자(재완)의 스마트폰/PC 승인 대기 목록에 실시간 표시됩니다.
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- ADMIN MODAL: MEMBER APPROVAL & SECURITY SETTINGS                      -->
+  <!-- ===================================================================== -->
+  <div id="adminModal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto transition-opacity duration-300">
+    <div class="animate-modal-in bg-white w-full max-w-2xl rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-auto">
+      <div class="bg-navy-900 text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold flex items-center gap-2">
+            <span>🛡️ 관리자 보안 센터 &amp; 가족 승인 관리</span>
+          </h3>
+          <p class="text-xs text-slate-300 mt-0.5">멀티 기기 실시간 클라우드 동기화 활성 중 · 승인된 계정만 열람 가능</p>
+        </div>
+        <button onclick="closeAdminModal()" class="text-slate-300 hover:text-white text-xl font-bold px-2">✕</button>
+      </div>
+
+      <div class="p-6 space-y-6 max-h-[80vh] overflow-y-auto custom-scrollbar">
+        <!-- Section 1: Pending & Approved Members -->
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h4 class="text-sm font-extrabold text-navy-900">👨‍👩‍👧 가족 회원 목록 및 가입 승인</h4>
+            <span id="adminPendingCountBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">승인 대기 0명</span>
+          </div>
+          <div id="adminMemberList" class="space-y-2.5">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Section 2: Change Admin Password -->
+        <div class="pt-4 border-t border-slate-200">
+          <h4 class="text-sm font-extrabold text-navy-900 mb-3">🔑 내 계정 비밀번호 변경</h4>
+          <form onsubmit="handleChangePassword(event)" class="flex flex-col sm:flex-row gap-2.5">
+            <input id="newAdminPwInput" type="password" required minlength="4" placeholder="새 비밀번호 입력 (4자 이상)"
+              class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold focus:outline-none focus:border-navy-900" />
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-xs sm:text-sm whitespace-nowrap">
+              비밀번호 변경 저장
+            </button>
+          </form>
+        </div>
+
+        <!-- Section 3: Cloud Sync Info -->
+        <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80 text-xs text-slate-600 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="font-bold text-navy-900">☁️ 클라우드 실시간 동기화 상태:</span>
+            <span id="modalSyncStatusText" class="text-emerald-700 font-semibold">정상 연결됨 (모든 기기 자동 저장)</span>
+          </div>
+          <button onclick="saveCloudPlanState(true)" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-navy-900 text-navy-900 font-bold text-xs">
+            지금 클라우드 수동 동기화
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN DASHBOARD APP (HIDDEN UNTIL AUTHENTICATED)                       -->
+  <!-- ===================================================================== -->
+  <div id="appShell" class="hidden">
+    <!-- Top Navigation Header -->
+    <header class="bg-navy-900 text-white shadow-lg sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                CFP CLOUD v4.0
+              </span>
+              <span id="headerCloudBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/10 text-slate-200">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                실시간 클라우드 동기화
+              </span>
+              <span id="currentUserBadge" class="text-xs font-bold text-amber-300"></span>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight mt-1">
+              재완·초롱·로아 패밀리 CFP 마스터 대시보드
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-300 mt-0.5">
+              재완(97.07.05) · 초롱(US Citizen) · 딸 김로아(26.11.24, 큰 물결 로에 갈고닦을 아) | 목표: 오클라호마 초등 입학 전 이주
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <!-- Admin Menu Button (Shown for Admin, or Security Button for Members) -->
+            <button id="adminMenuBtn" onclick="openAdminModal()" class="relative px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-extrabold text-white transition-all flex items-center gap-1.5">
+              <span>🛡️ 관리자 메뉴</span>
+              <span id="headerPendingBadge" class="hidden px-1.5 py-0.2 rounded-full bg-amber-400 text-navy-950 text-[10px] font-black">0</span>
+            </button>
+
+            <button onclick="handleLogout()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-slate-200 transition-all">
+              로그아웃
+            </button>
+
+            <!-- Live Traffic Light Status Badge -->
+            <div id="statusBanner" class="flex items-center gap-3 px-4 py-2 rounded-xl border transition-all duration-300 bg-emerald-950/60 border-emerald-400/40">
+              <div id="statusIcon" class="text-xl leading-none">🟢</div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-300">2032 판정</span>
+                  <span id="statusLabel" class="text-xs sm:text-sm font-extrabold text-emerald-300">GREEN (이주 가능)</span>
+                </div>
+                <p id="statusDesc" class="text-[11px] text-slate-200">현금 1억 이상 &amp; 월납입 106만 감액</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+      <!-- 4 Top KPI Summary Cards -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- KPI 1: Cumulative Cash -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 hover:shadow-md transition-shadow">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-500">2032.11 예상 누적 현금</span>
+            <span id="kpiCashBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">목표 1억 달성</span>
+          </div>
+          <div id="kpiCash" class="text-2xl sm:text-3xl font-extrabold text-navy-900 mt-2">1억 6,320만 원</div>
+          <div id="kpiCashExact" class="text-xs text-slate-400 mt-1 font-mono">163,200,000원 (초기 800만 포함)</div>
+        </div>
+
+        <!-- KPI 2: Remaining Mortgage -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 hover:shadow-md transition-shadow">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-500">2032.11 예상 주담대 잔액</span>
+            <span id="kpiLoanBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">월납입 감액 적용</span>
+          </div>
+          <div id="kpiLoan" class="text-2xl sm:text-3xl font-extrabold text-navy-900 mt-2">1억 6,634만 원</div>
+          <div id="kpiInterestSaved" class="text-xs text-emerald-600 font-semibold mt-1">기본 상환 대비 이자 절감</div>
+        </div>
+
+        <!-- KPI 3: Projected Net Worth -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 hover:shadow-md transition-shadow">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-500">2032.11 예상 총 순자산</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-navy-800">아파트 보유 기준</span>
+          </div>
+          <div id="kpiNetWorth" class="text-2xl sm:text-3xl font-extrabold text-navy-900 mt-2">6억 8,243만 원</div>
+          <div id="kpiNetWorthSub" class="text-xs text-slate-500 mt-1">집값 6.5억 + 현금 - 잔여대출 + 차량</div>
+        </div>
+
+        <!-- KPI 4: Post-Move Free Cash -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 hover:shadow-md transition-shadow">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-500">이주 예산 차감 후 여유현금</span>
+            <span id="kpiMoveBudgetLabel" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">정착비 1.1억 기준</span>
+          </div>
+          <div id="kpiFreeCash" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-2">+8,227만 원</div>
+          <div class="text-xs text-slate-500 mt-1">집을 매각하지 않고 이주 가능 여력</div>
+        </div>
+      </section>
+
+      <!-- Interactive Control Panel (Simulation Parameters) -->
+      <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-4 border-b border-slate-100">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-navy-900 flex items-center gap-2">
+              <span>🎛️ 실시간 재무 시뮬레이션 컨트롤러 (클라우드 자동 저장)</span>
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">슬라이더를 조절하면 다른 가족의 스마트폰·PC 화면에도 설정값이 실시간 반영됩니다.</p>
+          </div>
+
+          <!-- Prepayment Mode Toggle (Period Reduction vs Payment Reduction) -->
+          <div class="flex flex-col sm:flex-row items-start sm:items-center gap-2 bg-slate-100 p-1.5 rounded-xl">
+            <button id="modePaymentBtn" onclick="setPrepayMode('payment', true)" class="px-3.5 py-2 rounded-lg text-xs font-bold transition-all bg-navy-900 text-white shadow-sm">
+              ① 만기 유지 · 월 납입금 감액형 (기본)
+            </button>
+            <button id="modePeriodBtn" onclick="setPrepayMode('period', true)" class="px-3.5 py-2 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-navy-900">
+              ② 기간 단축 · 월 납입금 고정형
+            </button>
+          </div>
+        </div>
+
+        <!-- Mode Explanation Alert -->
+        <div id="modeExplainer" class="mt-3 px-4 py-2.5 rounded-xl bg-emerald-50/80 border border-emerald-200 text-xs text-navy-900 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <span>
+            <strong>[① 만기 유지 · 월 납입금 감액형 적용 중]</strong> 29년 만기는 유지되고 중도상환할 때마다 매월 기본 원리금(<strong>180만 원 → 약 106만 원</strong>)이 자동으로 줄어들어 현금흐름이 매달 넉넉해집니다.
+          </span>
+          <span id="finalMonthlyPmtBadge" class="font-bold text-emerald-700 whitespace-nowrap">72회차 기본원리금: 106만 원</span>
+        </div>
+
+        <!-- 5 Interactive Sliders -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5 mt-5">
+          <!-- Slider 1: Year 1-3 Prepayment -->
+          <div class="bg-slate-50/80 p-3.5 rounded-xl border border-slate-200/60">
+            <div class="flex justify-between items-center mb-1.5">
+              <label for="prepay1Slider" class="text-xs font-bold text-slate-700">1~3년차 월 중도상환</label>
+              <span id="prepay1Val" class="text-sm font-extrabold text-navy-900">100만 원</span>
+            </div>
+            <input id="prepay1Slider" type="range" min="0" max="350" step="10" value="100" class="w-full" oninput="updateSimulation(false)" onchange="updateSimulation(true)" />
+            <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+              <span>0원</span>
+              <span>현금 확보 집중기</span>
+              <span>350만</span>
+            </div>
+          </div>
+
+          <!-- Slider 2: Year 4-6 Prepayment -->
+          <div class="bg-slate-50/80 p-3.5 rounded-xl border border-slate-200/60">
+            <div class="flex justify-between items-center mb-1.5">
+              <label for="prepay2Slider" class="text-xs font-bold text-slate-700">4~6년차 월 중도상환</label>
+              <span id="prepay2Val" class="text-sm font-extrabold text-navy-900">250만 원</span>
+            </div>
+            <input id="prepay2Slider" type="range" min="0" max="400" step="10" value="250" class="w-full" oninput="updateSimulation(false)" onchange="updateSimulation(true)" />
+            <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+              <span>0원</span>
+              <span>대출 축소 집중기</span>
+              <span>400만</span>
+            </div>
+          </div>
+
+          <!-- Slider 3: Chorong Return Month -->
+          <div class="bg-slate-50/80 p-3.5 rounded-xl border border-slate-200/60">
+            <div class="flex justify-between items-center mb-1.5">
+              <label for="returnMonthSlider" class="text-xs font-bold text-slate-700">초롱 복직 시점</label>
+              <span id="returnMonthVal" class="text-sm font-extrabold text-navy-900">15회차 (28.02)</span>
+            </div>
+            <input id="returnMonthSlider" type="range" min="6" max="48" step="1" value="15" class="w-full" oninput="updateSimulation(false)" onchange="updateSimulation(true)" />
+            <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+              <span>6회차</span>
+              <span>육아휴직 220만→복직</span>
+              <span>48회차</span>
+            </div>
+          </div>
+
+          <!-- Slider 4: Chorong Post-Return Salary -->
+          <div class="bg-slate-50/80 p-3.5 rounded-xl border border-slate-200/60">
+            <div class="flex justify-between items-center mb-1.5">
+              <label for="chorongSalarySlider" class="text-xs font-bold text-slate-700">초롱 복직 후 월급</label>
+              <span id="chorongSalaryVal" class="text-sm font-extrabold text-navy-900">300만 원</span>
+            </div>
+            <input id="chorongSalarySlider" type="range" min="200" max="500" step="10" value="300" class="w-full" oninput="updateSimulation(false)" onchange="updateSimulation(true)" />
+            <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+              <span>200만</span>
+              <span>재완 550만 합산</span>
+              <span>500만</span>
+            </div>
+          </div>
+
+          <!-- Slider 5: 2032 Expected House Price -->
+          <div class="bg-slate-50/80 p-3.5 rounded-xl border border-slate-200/60">
+            <div class="flex justify-between items-center mb-1.5">
+              <label for="housePriceSlider" class="text-xs font-bold text-slate-700">2032 집값 예상</label>
+              <span id="housePriceVal" class="text-sm font-extrabold text-navy-900">6.5억 원</span>
+            </div>
+            <input id="housePriceSlider" type="range" min="50" max="80" step="1" value="65" class="w-full" oninput="updateSimulation(false)" onchange="updateSimulation(true)" />
+            <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+              <span>5.0억</span>
+              <span>매입가 5.0억 기준</span>
+              <span>8.0억</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-end mt-3">
+          <button onclick="resetDefaults()" class="text-xs font-semibold text-slate-500 hover:text-navy-900 underline underline-offset-4">
+            기본 추천값으로 초기화 (100만 / 250만 / 15회차 복직 / 6.5억)
+          </button>
+        </div>
+      </section>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex flex-wrap gap-2 bg-white p-2 rounded-2xl shadow-sm border border-slate-200/80">
+        <button onclick="switchTab('overview')" id="tab-overview" class="tab-active flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all">
+          📊 1. 72개월 현금흐름 &amp; 대출 감액 차트
+        </button>
+        <button onclick="switchTab('schedule')" id="tab-schedule" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition-all">
+          📅 2. 72개월 일자별 상환·현금흐름표
+        </button>
+        <button onclick="switchTab('house')" id="tab-house" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition-all">
+          🏠 3. 운정 롯데캐슬 운영 전략 (매각 vs 전·월세)
+        </button>
+        <button onclick="switchTab('timeline')" id="tab-timeline" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition-all">
+          ✈️ 4. 김로아 성장 &amp; 미국 이주 체크리스트
+        </button>
+      </nav>
+
+      <!-- TAB 1: OVERVIEW & CHARTS -->
+      <div id="view-overview" class="space-y-6">
+        <!-- Charts Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Chart 1: Cash vs Mortgage -->
+          <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="text-base font-extrabold text-navy-900">현금 축적 vs 주담대 잔액 추이 (72개월)</h3>
+                <p class="text-xs text-slate-500">월 납입금 감액 효과가 반영된 누적 현금 및 대출 잔액</p>
+              </div>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700">현금 1억+ 달성</span>
+            </div>
+            <div class="relative h-72 w-full">
+              <canvas id="cashVsLoanChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Chart 2: Monthly Base PMT Decline Curve -->
+          <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="text-base font-extrabold text-navy-900">월 기본 원리금 자동 감액 곡선 (180만 → 106만)</h3>
+                <p class="text-xs text-slate-500">중도상환에 따라 매월 고정 납입 원리금이 줄어드는 추이</p>
+              </div>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-blue-50 text-navy-800">만기 29년 유지</span>
+            </div>
+            <div class="relative h-72 w-full">
+              <canvas id="netWorthChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Current Balance Sheet & Interactive Checklist -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Current Balance Sheet (5 cols) -->
+          <div class="lg:col-span-5 bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+            <h3 class="text-base font-extrabold text-navy-900 mb-1">현재 재무상태표 (2026.12 기준)</h3>
+            <p class="text-xs text-slate-500 mb-4">반영 완료된 재완님 가족 실제 자산·부채 기초 데이터</p>
+
+            <div class="space-y-2.5 text-sm">
+              <div class="flex justify-between py-2 border-b border-slate-100">
+                <span class="text-slate-600">보유 예금 (현금성 자산)</span>
+                <span class="font-bold text-slate-900">8,000,000원</span>
+              </div>
+              <div class="flex justify-between py-2 border-b border-slate-100">
+                <span class="text-slate-600">차량 (2017 쏘나타 뉴라이즈 LPi)</span>
+                <span class="font-bold text-slate-900">6,500,000원</span>
+              </div>
+              <div class="flex justify-between py-2 border-b border-slate-100">
+                <span class="text-slate-600">운정 해솔마을 7단지 롯데캐슬 (매입가)</span>
+                <span class="font-bold text-slate-900">500,000,000원</span>
+              </div>
+              <div class="flex justify-between py-2 bg-slate-50 px-3 rounded-lg">
+                <span class="font-bold text-navy-900">총자산 합계</span>
+                <span class="font-extrabold text-navy-900">514,500,000원</span>
+              </div>
+              <div class="flex justify-between py-2 border-b border-slate-100 text-rose-600">
+                <span>수협은행 주담대 잔액 (금리 5.3% / 29년)</span>
+                <span class="font-bold">-319,602,267원</span>
+              </div>
+              <div class="flex justify-between py-2.5 bg-emerald-50 px-3 rounded-xl border border-emerald-100">
+                <span class="font-extrabold text-emerald-900">현재 순자산</span>
+                <span class="font-extrabold text-emerald-700">194,897,733원 (약 1.95억)</span>
+              </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500 space-y-1">
+              <p>• <strong>고정 월지출(285만):</strong> 로아 50만 + 초롱 100만 + 재완 80만 + 관리비 30만 + 통신/렌탈 25만</p>
+              <p>• <strong>비정기 지출:</strong> 자동차보험 매년 6월 150만 원 일시불 자동 반영</p>
+            </div>
+          </div>
+
+          <!-- Interactive US Relocation Checklist (7 cols) -->
+          <div class="lg:col-span-7 bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h3 class="text-base font-extrabold text-navy-900">🇺🇸 2032 미국 이주 행정 마일스톤 체크리스트</h3>
+                <p class="text-xs text-slate-500">클릭하면 진행 상태가 변경되고 가족 기기에 실시간 동기화됩니다</p>
+              </div>
+              <span id="checklistProgress" class="text-xs font-extrabold px-3 py-1 rounded-full bg-navy-900 text-white">2 / 7 완료</span>
+            </div>
+
+            <div id="checklistContainer" class="space-y-2.5">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: 72-MONTH CASHFLOW & SCHEDULE -->
+      <div id="view-schedule" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+            <div>
+              <h3 class="text-base sm:text-lg font-extrabold text-navy-900">72개월 통합 현금흐름 &amp; 주담대 상환 스케줄 (YYYY-MM-DD)</h3>
+              <p class="text-xs text-slate-500">부모급여 자동 감소(100만→50만→10만), 매년 6월 자동차보험(150만), 상환 방식 변경이 모두 반영된 상세표입니다.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="yearFilter" onchange="renderScheduleTable()" class="text-xs font-bold border border-slate-300 rounded-xl px-3 py-2 bg-slate-50 text-navy-900 focus:outline-none">
+                <option value="ALL">전체 72개월 보기 (2026~2032)</option>
+                <option value="2026">2026년 (1회차)</option>
+                <option value="2027">2027년 (2~13회차)</option>
+                <option value="2028">2028년 (14~25회차)</option>
+                <option value="2029">2029년 (26~37회차)</option>
+                <option value="2030">2030년 (38~49회차)</option>
+                <option value="2031">2031년 (50~61회차)</option>
+                <option value="2032">2032년 (62~72회차)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto custom-scrollbar max-h-[560px] rounded-xl border border-slate-200">
+            <table class="min-w-full divide-y divide-slate-200 text-xs text-right">
+              <thead class="bg-navy-900 text-white sticky top-0 z-10">
+                <tr>
+                  <th class="px-3 py-3 text-center font-bold">회차</th>
+                  <th class="px-3 py-3 text-center font-bold">상환예정일</th>
+                  <th class="px-3 py-3 font-bold">총 월소득</th>
+                  <th class="px-3 py-3 font-bold">생활비/보험</th>
+                  <th class="px-3 py-3 font-bold">기본 월원리금</th>
+                  <th class="px-3 py-3 font-bold text-amber-300">월 이자</th>
+                  <th class="px-3 py-3 font-bold text-emerald-300">중도상환</th>
+                  <th class="px-3 py-3 font-bold">월 순현금흐름</th>
+                  <th class="px-3 py-3 font-bold bg-navy-950">누적 보유현금</th>
+                  <th class="px-3 py-3 font-bold bg-navy-950">주담대 기말잔액</th>
+                </tr>
+              </thead>
+              <tbody id="scheduleTableBody" class="divide-y divide-slate-100 bg-white font-mono">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: HOUSE STRATEGY -->
+      <div id="view-house" class="hidden space-y-6">
+        <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
+            <div>
+              <h3 class="text-base sm:text-lg font-extrabold text-navy-900">2032년 운정 해솔마을 7단지 롯데캐슬 운영 전략 비교</h3>
+              <p class="text-xs text-slate-500">상단 슬라이더의 <strong>예상 집값(<span id="houseTabPriceText">6.5억</span>)</strong>과 <strong>2032년 주담대 잔액(<span id="houseTabLoanText">1억 6,634만</span>)</strong>이 실시간으로 연동됩니다.</p>
+            </div>
+            <div class="flex items-center gap-3 bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200 text-xs">
+              <label class="font-bold text-slate-700">예상 월세:</label>
+              <input id="monthlyRentInput" type="number" value="160" min="80" max="300" step="10" onchange="updateSimulation(true)" class="w-16 font-extrabold text-navy-900 bg-white border border-slate-300 rounded px-2 py-1 text-right" />
+              <span class="text-slate-600 font-semibold">만 원 / 월</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <!-- Case 1: Sell -->
+            <div class="rounded-2xl border border-slate-200 p-5 bg-slate-50/50 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700">CASE 1</span>
+                  <span class="text-xs font-bold text-slate-500">현금 극대화형</span>
+                </div>
+                <h4 class="text-lg font-extrabold text-navy-900">2032년 아파트 매각</h4>
+                <p class="text-xs text-slate-500 mt-1">잔여 대출 전액 상환 후 순수 현금화하여 미국 이주</p>
+
+                <div class="mt-4 space-y-2.5 text-xs bg-white p-4 rounded-xl border border-slate-200/80">
+                  <div class="flex justify-between">
+                    <span class="text-slate-500">예상 매각가</span>
+                    <span id="c1Price" class="font-bold text-slate-900">6억 5,000만 원</span>
+                  </div>
+                  <div class="flex justify-between text-rose-600">
+                    <span>주담대 상환 + 중개·세금(약 2%)</span>
+                    <span id="c1Deduction" class="font-bold">-1억 7,934만 원</span>
+                  </div>
+                  <div class="flex justify-between pt-2 border-t border-slate-100">
+                    <span class="font-bold text-navy-900">이주 시 총 가용현금</span>
+                    <span id="c1TotalCash" class="font-extrabold text-navy-900">6억 6,293만 원</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-slate-500">한국 발생 월 현금흐름</span>
+                    <span class="font-bold text-slate-400">0원 (자산 소멸)</span>
+                  </div>
+                </div>
+              </div>
+              <div class="mt-4 text-xs text-slate-600 bg-white p-3 rounded-xl border border-slate-200/60">
+                <strong>장점:</strong> 미국 현지 주택 일시불 매입 가능<br/>
+                <strong>단점:</strong> 한국 핵심지 부동산 자산 및 향후 시세차익 포기
+              </div>
+            </div>
+
+            <!-- Case 2: Jeonse -->
+            <div class="rounded-2xl border border-slate-200 p-5 bg-slate-50/50 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-blue-100 text-navy-800">CASE 2</span>
+                  <span class="text-xs font-bold text-navy-800">대출 제로 전환형</span>
+                </div>
+                <h4 class="text-lg font-extrabold text-navy-900">전세 전환 (보증금 3.5억)</h4>
+                <p class="text-xs text-slate-500 mt-1">전세 보증금으로 주담대 완납 후 집 보유 유지</p>
+
+                <div class="mt-4 space-y-2.5 text-xs bg-white p-4 rounded-xl border border-slate-200/80">
+                  <div class="flex justify-between">
+                    <span class="text-slate-500">전세 보증금 유입</span>
+                    <span class="font-bold text-slate-900">3억 5,000만 원</span>
+                  </div>
+                  <div class="flex justify-between text-rose-600">
+                    <span>주담대 전액 상환 차감</span>
+                    <span id="c2LoanPayoff" class="font-bold">-1억 6,634만 원</span>
+                  </div>
+                  <div class="flex justify-between pt-2 border-t border-slate-100">
+                    <span class="font-bold text-navy-900">이주 시 총 가용현금</span>
+                    <span id="c2TotalCash" class="font-extrabold text-navy-900">3억 7,593만 원</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-slate-500">한국 발생 월 현금흐름</span>
+                    <span class="font-bold text-emerald-600">0원 (이자 부담 제로)</span>
+                  </div>
+                </div>
+              </div>
+              <div class="mt-4 text-xs text-slate-600 bg-white p-3 rounded-xl border border-slate-200/60">
+                <strong>장점:</strong> 대출 이자 0원 + 여유현금 3억대 확보<br/>
+                <strong>주의:</strong> 향후 귀국·매도 시 보증금 반환 자금 계획 필요
+              </div>
+            </div>
+
+            <!-- Case 3: Monthly Rent (CFP Recommended) -->
+            <div class="rounded-2xl border-2 border-emerald-500 p-5 bg-emerald-50/30 flex flex-col justify-between relative shadow-sm">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-emerald-600 text-white">CASE 3 · CFP 추천</span>
+                  <span class="text-xs font-bold text-emerald-700">자산보유 + 달러보탬</span>
+                </div>
+                <h4 class="text-lg font-extrabold text-navy-900">반전세/월세 운영 (5천/<span id="c3RentTitle">160</span>)</h4>
+                <p class="text-xs text-slate-600 mt-1">모아둔 현금으로 이주하고 월세로 잔여 대출 상환</p>
+
+                <div class="mt-4 space-y-2.5 text-xs bg-white p-4 rounded-xl border border-emerald-200">
+                  <div class="flex justify-between">
+                    <span class="text-slate-500">누적 현금 + 월세 보증금</span>
+                    <span id="c3TotalCash" class="font-bold text-slate-900">2억 4,227만 원</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-slate-500">정착비(1.1억) 차감 후 여유금</span>
+                    <span id="c3FreeCash" class="font-bold text-emerald-700">+1억 3,227만 원</span>
+                  </div>
+                  <div class="flex justify-between pt-2 border-t border-slate-100">
+                    <span class="font-bold text-navy-900">월세 - 잔여 주담대 납입</span>
+                    <span id="c3MonthlyNet" class="font-extrabold text-emerald-600">+54만 원 / 월</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-slate-500">한국 부동산 지분</span>
+                    <span class="font-bold text-navy-900">100% 유지</span>
+                  </div>
+                </div>
+              </div>
+              <div class="mt-4 text-xs text-emerald-900 bg-emerald-100/70 p-3 rounded-xl">
+                <strong>핵심:</strong> <strong>‘만기 유지형(월 납입금 감액)’</strong> 덕분에 월 주담대 납입액이 약 106만 원까지 줄어 월세만으로 대출을 갚고 매달 현금이 남습니다.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: CHILD TIMELINE & US MOVE FUND -->
+      <div id="view-timeline" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Child Timeline (7 cols) -->
+          <div class="lg:col-span-7 bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+            <h3 class="text-base font-extrabold text-navy-900 mb-1">👶 딸 김로아(2026.11.24생 · 큰 물결 로에 갈고닦을 아) 성장 로드맵</h3>
+            <p class="text-xs text-slate-500 mb-4">부모급여 자동 감소(100만 → 50만 → 아동수당 10만)가 72개월 현금흐름에 자동 연동됩니다.</p>
+
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table class="min-w-full divide-y divide-slate-200 text-xs">
+                <thead class="bg-navy-900 text-white">
+                  <tr>
+                    <th class="px-3 py-2.5 text-left font-bold">연도</th>
+                    <th class="px-3 py-2.5 text-center font-bold">한국나이</th>
+                    <th class="px-3 py-2.5 text-left font-bold">보육 / 교육 단계</th>
+                    <th class="px-3 py-2.5 text-right font-bold">월 정부지원금</th>
+                    <th class="px-3 py-2.5 text-left font-bold">핵심 실행 계획</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 bg-white">
+                  <tr>
+                    <td class="px-3 py-2.5 font-bold text-navy-900">2026</td>
+                    <td class="px-3 py-2.5 text-center">1세 (0세)</td>
+                    <td class="px-3 py-2.5">가정 양육 (신생아)</td>
+                    <td class="px-3 py-2.5 text-right font-bold text-emerald-600">월 100만 원</td>
+                    <td class="px-3 py-2.5">출생·혼인신고 완료, 주담대 상환 개시</td>
+                  </tr>
+                  <tr>
+                    <td class="px-3 py-2.5 font-bold text-navy-900">2027</td>
+                    <td class="px-3 py-2.5 text-center">2세 (만 1세)</td>
+                    <td class="px-3 py-2.5">가정 양육 → 어린이집</td>
+                    <td class="px-3 py-2.5 text-right font-bold text-emerald-600">월 100만→50만</td>
+                    <td class="px-3 py-2.5">로아 CRBA(해외출생신고), 미국여권·SSN 발급</td>
+                  </tr>
+                  <tr>
+                    <td class="px-3 py-2.5 font-bold text-navy-900">2028</td>
+                    <td class="px-3 py-2.5 text-center">3세 (만 2세)</td>
+                    <td class="px-3 py-2.5">어린이집 재원</td>
+                    <td class="px-3 py-2.5 text-right font-bold text-blue-600">월 50만→10만</td>
+                    <td class="px-3 py-2.5">초롱님 복직 (가구 소득 상승 구간 진입)</td>
+                  </tr>
+                  <tr>
+                    <td class="px-3 py-2.5 font-bold text-navy-900">2029</td>
+                    <td class="px-3 py-2.5 text-center">4세 (만 3세)</td>
+                    <td class="px-3 py-2.5">유치원 입학 (만3세반)</td>
+                    <td class="px-3 py-2.5 text-right font-semibold text-slate-600">월 10만 원</td>
+                    <td class="px-3 py-2.5">누적 현금 9,000만 원대 돌파 목표</td>
+                  </tr>
+                  <tr>
+                    <td class="px-3 py-2.5 font-bold text-navy-900">2030</td>
+                    <td class="px-3 py-2.5 text-center">5세 (만 4세)</td>
+                    <td class="px-3 py-2.5">유치원 (만4세반)</td>
+                    <td class="px-3 py-2.5 text-right font-semibold text-slate-600">월 10만 원</td>
+                    <td class="px-3 py-2.5">재완 미국 배우자 영주권(IR-1) 청원 접수</td>
+                  </tr>
+                  <tr>
+                    <td class="px-3 py-2.5 font-bold text-navy-900">2031</td>
+                    <td class="px-3 py-2.5 text-center">6세 (만 5세)</td>
+                    <td class="px-3 py-2.5">유치원 최고반 (Pre-K)</td>
+                    <td class="px-3 py-2.5 text-right font-semibold text-slate-600">월 10만 원</td>
+                    <td class="px-3 py-2.5">주한미대사관 영주권 인터뷰 &amp; 이민비자 수령</td>
+                  </tr>
+                  <tr class="bg-emerald-50/70">
+                    <td class="px-3 py-2.5 font-extrabold text-emerald-900">2032</td>
+                    <td class="px-3 py-2.5 text-center font-bold">7세 (만 6세)</td>
+                    <td class="px-3 py-2.5 font-bold text-emerald-900">🇺🇸 오클라호마 초등 입학</td>
+                    <td class="px-3 py-2.5 text-right font-semibold text-slate-500">이주 시 종료</td>
+                    <td class="px-3 py-2.5 font-bold text-emerald-900">운정 롯데캐슬 임대 전환 &amp; 미국 본토 정착</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- US Move Fund Editable Budget (5 cols) -->
+          <div class="lg:col-span-5 bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+            <div class="flex items-center justify-between mb-1">
+              <h3 class="text-base font-extrabold text-navy-900">💵 미국 이주 정착 예산표 (수정 가능)</h3>
+              <span class="text-xs text-slate-400">단위: 만 원</span>
+            </div>
+            <p class="text-xs text-slate-500 mb-4">금액 수정 시 상단 여유현금이 갱신되며 클라우드에 자동 저장됩니다.</p>
+
+            <div id="moveFundList" class="space-y-2.5 text-xs">
+              <!-- Populated by JS -->
+            </div>
+
+            <div class="mt-4 pt-3 border-t-2 border-navy-900 flex items-center justify-between">
+              <span class="text-sm font-extrabold text-navy-900">미국 이주 필요자금 총합</span>
+              <span id="totalMoveFundDisplay" class="text-lg font-extrabold text-navy-900">1억 1,000만 원</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+    <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400">
+      Jae-wan Family CFP Master Plan · Multi-Device Cloud Synchronized for 2032 US Relocation Goal
+    </footer>
+  </div>
+
+  <!-- Firebase Cloud Sync & Auth Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'jaewan-roa-cfp-cloud';
+    const hasFirebaseConfig = typeof __firebase_config !== 'undefined' && __firebase_config;
+
+    let db = null;
+    let auth = null;
+    let firebaseUser = null;
+    let cloudReady = false;
+    let isApplyingRemoteUpdate = false;
+
+    // In-memory state for members & current logged-in session
+    let allMembers = {}; // username -> { username, name, password, role, status, createdAt }
+    let currentSessionUser = null; // { username, name, role }
+
+    // Default initial checklist & move fund
+    const defaultChecklist = [
+      { id: 1, year: '2026', title: '혼인신고 · 김로아 출생신고 · 운정 롯데캐슬 전입신고', status: '완료' },
+      { id: 2, year: '2026', title: '수협은행 주담대 중도상환수수료 면제한도(연 10%) 확인', status: '완료' },
+      { id: 3, year: '2027', title: '딸 김로아 주한미대사관 해외출생신고(CRBA) & 미국 여권', status: '진행예정' },
+      { id: 4, year: '2027', title: '김로아 미국 사회보장번호(SSN) 발급 신청', status: '진행예정' },
+      { id: 5, year: '2028', title: '초롱님 복직 및 현금 1억 원 달성 1차 마일스톤 점검', status: '진행예정' },
+      { id: 6, year: '2030', title: '재완 미국 배우자 영주권(I-130 / IR-1) 청원 접수', status: '진행예정' },
+      { id: 7, year: '2032', title: '운정 롯데캐슬 임대 세팅 및 오클라호마 출국 정착', status: '진행예정' },
+    ];
+
+    const defaultMoveFund = [
+      { id: 'admin', label: '영주권·CRBA·여권 행정수수료', amount: 500 },
+      { id: 'flight', label: '3인 편도 항공권 & 수하물 초과비용', amount: 500 },
+      { id: 'shipping', label: '해외 이사(컨테이너/드림백 화물)', amount: 1000 },
+      { id: 'car', label: '오클라호마 현지 중고차(패밀리카) 일시불', amount: 1800 },
+      { id: 'settle', label: '초기 정착비(렌트 디파짓·가구·가전)', amount: 2200 },
+      { id: 'emergency', label: '현지 6개월 무소득 비상 생활자금', amount: 4500 },
+      { id: 'fx', label: '환율 변동 및 의료보험 예비비', amount: 500 },
+    ];
+
+    window.checklistItems = JSON.parse(JSON.stringify(defaultChecklist));
+    window.moveFundItems = JSON.parse(JSON.stringify(defaultMoveFund));
+
+    function showToast(msg, icon = '🔔') {
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastText').textContent = msg;
+      document.getElementById('toastIcon').textContent = icon;
+      box.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 3200);
+    }
+    window.showToast = showToast;
+
+    // Initialize Firebase Cloud Connection
+    async function initCloud() {
+      const dot = document.getElementById('cloudInitDot');
+      const statusText = document.getElementById('cloudInitStatus');
+
+      if (!hasFirebaseConfig) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        statusText.textContent = '로컬 보안 모드 활성 (오프라인 호환)';
+        seedDefaultAdminInMemory();
+        return;
+      }
+
+      try {
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        firebaseUser = auth.currentUser;
+        if (!firebaseUser) return;
+
+        cloudReady = true;
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        statusText.textContent = '멀티 기기 클라우드 보안 서버 연결됨';
+
+        // Ensure default admin exists in Firestore
+        const adminRef = doc(db, 'artifacts', appId, 'public', 'data', 'family_members', 'jaewan');
+        const adminSnap = await getDoc(adminRef);
+        if (!adminSnap.exists()) {
+          await setDoc(adminRef, {
+            username: 'jaewan',
+            name: '재완 (관리자)',
+            password: '2032',
+            role: 'admin',
+            status: 'approved',
+            createdAt: new Date().toISOString()
+          });
+        }
+
+        // Real-time listener for family_members (approvals & password updates across devices)
+        const membersCol = collection(db, 'artifacts', appId, 'public', 'data', 'family_members');
+        onSnapshot(membersCol, (snapshot) => {
+          const updated = {};
+          snapshot.forEach((docSnap) => {
+            updated[docSnap.id] = docSnap.data();
+          });
+          allMembers = updated;
+
+          // If current user was revoked/deleted while logged in
+          if (currentSessionUser) {
+            const me = allMembers[currentSessionUser.username];
+            if (!me || me.status !== 'approved') {
+              handleLogout();
+              showToast('접근 권한이 변경되어 로그아웃되었습니다.', '🔒');
+              return;
+            }
+          }
+          renderAdminMemberList();
+        }, (err) => {
+          console.error('Members sync error:', err);
+        });
+
+        // Real-time listener for shared financial plan state
+        const planRef = doc(db, 'artifacts', appId, 'public', 'data', 'family_plan_state', 'master_v1');
+        onSnapshot(planRef, (docSnap) => {
+          if (!docSnap.exists()) return;
+          const data = docSnap.data();
+          isApplyingRemoteUpdate = true;
+          try {
+            if (typeof data.prepay1 === 'number') document.getElementById('prepay1Slider').value = data.prepay1;
+            if (typeof data.prepay2 === 'number') document.getElementById('prepay2Slider').value = data.prepay2;
+            if (typeof data.returnMonth === 'number') document.getElementById('returnMonthSlider').value = data.returnMonth;
+            if (typeof data.chorongSalary === 'number') document.getElementById('chorongSalarySlider').value = data.chorongSalary;
+            if (typeof data.housePrice === 'number') document.getElementById('housePriceSlider').value = data.housePrice;
+            if (typeof data.monthlyRent === 'number' && document.getElementById('monthlyRentInput')) {
+              document.getElementById('monthlyRentInput').value = data.monthlyRent;
+            }
+            if (Array.isArray(data.checklistItems)) {
+              window.checklistItems = data.checklistItems;
+              window.renderChecklist();
+            }
+            if (Array.isArray(data.moveFundItems)) {
+              window.moveFundItems = data.moveFundItems;
+              window.renderMoveFundList();
+            }
+            if (data.prepayMode && data.prepayMode !== window.prepayMode) {
+              window.setPrepayMode(data.prepayMode, false);
+            } else {
+              window.updateSimulation(false);
+            }
+          } finally {
+            isApplyingRemoteUpdate = false;
+          }
+        }, (err) => {
+          console.error('Plan sync error:', err);
+        });
+      } catch (e) {
+        console.error('Cloud init fallback:', e);
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        statusText.textContent = '로컬 보안 모드 활성';
+        seedDefaultAdminInMemory();
+      }
+    }
+
+    function seedDefaultAdminInMemory() {
+      if (!allMembers['jaewan']) {
+        allMembers['jaewan'] = {
+          username: 'jaewan',
+          name: '재완 (관리자)',
+          password: '2032',
+          role: 'admin',
+          status: 'approved',
+          createdAt: new Date().toISOString()
+        };
+      }
+    }
+
+    // Save current simulation state to Cloud
+    async function saveCloudPlanState(manualNotify = false) {
+      if (isApplyingRemoteUpdate || !cloudReady || !firebaseUser) return;
+      try {
+        const planRef = doc(db, 'artifacts', appId, 'public', 'data', 'family_plan_state', 'master_v1');
+        const payload = {
+          prepayMode: window.prepayMode,
+          prepay1: Number(document.getElementById('prepay1Slider').value),
+          prepay2: Number(document.getElementById('prepay2Slider').value),
+          returnMonth: Number(document.getElementById('returnMonthSlider').value),
+          chorongSalary: Number(document.getElementById('chorongSalarySlider').value),
+          housePrice: Number(document.getElementById('housePriceSlider').value),
+          monthlyRent: Number(document.getElementById('monthlyRentInput')?.value || 160),
+          checklistItems: window.checklistItems,
+          moveFundItems: window.moveFundItems,
+          updatedBy: currentSessionUser ? currentSessionUser.name : '재완',
+          updatedAt: new Date().toISOString()
+        };
+        await setDoc(planRef, payload, { merge: true });
+        if (manualNotify) showToast('모든 기기에 최신 재무 데이터가 동기화되었습니다.', '☁️');
+      } catch (e) {
+        console.error('Save plan error:', e);
+      }
+    }
+    window.saveCloudPlanState = saveCloudPlanState;
+
+    // Auth UI Switcher
+    window.switchAuthTab = function(tab) {
+      const loginForm = document.getElementById('loginForm');
+      const signupForm = document.getElementById('signupForm');
+      const tabLogin = document.getElementById('authTabLogin');
+      const tabSignup = document.getElementById('authTabSignup');
+      document.getElementById('loginFeedback').classList.add('hidden');
+      document.getElementById('signupFeedback').classList.add('hidden');
+
+      if (tab === 'login') {
+        loginForm.classList.remove('hidden');
+        signupForm.classList.add('hidden');
+        tabLogin.className = 'py-3.5 text-navy-900 border-b-2 border-navy-900 bg-white transition-all';
+        tabSignup.className = 'py-3.5 text-slate-500 hover:text-navy-900 transition-all';
+      } else {
+        loginForm.classList.add('hidden');
+        signupForm.classList.remove('hidden');
+        tabSignup.className = 'py-3.5 text-navy-900 border-b-2 border-navy-900 bg-white transition-all';
+        tabLogin.className = 'py-3.5 text-slate-500 hover:text-navy-900 transition-all';
+      }
+    };
+
+    function showAuthFeedback(elId, msg, isError = true) {
+      const el = document.getElementById(elId);
+      el.textContent = msg;
+      el.className = isError
+        ? 'text-xs font-bold px-3.5 py-2.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200'
+        : 'text-xs font-bold px-3.5 py-2.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200';
+      el.classList.remove('hidden');
+    }
+
+    // Handle Login
+    window.handleLogin = async function(e) {
+      e.preventDefault();
+      const id = document.getElementById('loginId').value.trim().toLowerCase();
+      const pw = document.getElementById('loginPw').value.trim();
+
+      let member = allMembers[id];
+      if (!member && cloudReady && firebaseUser) {
+        const snap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'family_members', id));
+        if (snap.exists()) member = snap.data();
+      }
+
+      if (!member) {
+        showAuthFeedback('loginFeedback', '등록되지 않은 아이디입니다. 먼저 회원가입 신청을 진행해 주세요.', true);
+        return;
+      }
+      if (member.password !== pw) {
+        showAuthFeedback('loginFeedback', '비밀번호가 일치하지 않습니다.', true);
+        return;
+      }
+      if (member.status === 'pending') {
+        showAuthFeedback('loginFeedback', '⏳ 관리자(재완)의 가입 승인을 기다리고 있습니다. 승인 후 즉시 접속됩니다.', true);
+        return;
+      }
+      if (member.status === 'rejected') {
+        showAuthFeedback('loginFeedback', '접근이 거절된 계정입니다. 관리자에게 문의해 주세요.', true);
+        return;
+      }
+
+      // Login Success with Smooth Motion
+      currentSessionUser = { username: member.username, name: member.name, role: member.role };
+      document.getElementById('currentUserBadge').textContent = `👤 ${member.name} 접속중`;
+
+      const adminBtn = document.getElementById('adminMenuBtn');
+      if (member.role === 'admin') {
+        adminBtn.classList.remove('hidden');
+      } else {
+        adminBtn.classList.add('hidden');
+      }
+
+      const authGate = document.getElementById('authGate');
+      const authCard = document.getElementById('authCard');
+      const appShell = document.getElementById('appShell');
+
+      // Step 1: Smoothly fade out & scale down login card
+      authCard.style.opacity = '0';
+      authCard.style.transform = 'translateY(-14px) scale(0.96)';
+      authGate.style.opacity = '0';
+
+      setTimeout(() => {
+        authGate.classList.add('hidden');
+        authCard.style.opacity = '';
+        authCard.style.transform = '';
+        authGate.style.opacity = '';
+
+        // Step 2: Reveal dashboard with smooth upward slide-in
+        appShell.classList.remove('hidden');
+        appShell.classList.remove('animate-dashboard-in');
+        void appShell.offsetWidth;
+        appShell.classList.add('animate-dashboard-in');
+
+        renderAdminMemberList();
+        window.updateSimulation(false);
+        showToast(`${member.name}님 환영합니다! 클라우드 최신 데이터가 동기화되었습니다.`, '✅');
+      }, 360);
+    };
+
+    // Handle Family Member Signup Request
+    window.handleSignup = async function(e) {
+      e.preventDefault();
+      const name = document.getElementById('signupName').value.trim();
+      const id = document.getElementById('signupId').value.trim().toLowerCase();
+      const pw = document.getElementById('signupPw').value.trim();
+
+      if (!/^[a-z0-9_]{3,20}$/.test(id)) {
+        showAuthFeedback('signupFeedback', '아이디는 영문 소문자·숫자 3~20자로 입력해 주세요.', true);
+        return;
+      }
+
+      if (allMembers[id]) {
+        showAuthFeedback('signupFeedback', '이미 신청되었거나 사용 중인 아이디입니다.', true);
+        return;
+      }
+
+      const newMember = {
+        username: id,
+        name: name,
+        password: pw,
+        role: 'member',
+        status: 'pending',
+        createdAt: new Date().toISOString()
+      };
+
+      if (cloudReady && firebaseUser) {
+        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'family_members', id), newMember);
+      } else {
+        allMembers[id] = newMember;
+      }
+
+      document.getElementById('signupForm').reset();
+      showAuthFeedback('signupFeedback', `✅ [${name}]님 가입 신청 완료! 재완(관리자)의 승인 후 로그인하실 수 있습니다.`, false);
+    };
+
+    window.handleLogout = function() {
+      currentSessionUser = null;
+      const appShell = document.getElementById('appShell');
+      const authGate = document.getElementById('authGate');
+      const authCard = document.getElementById('authCard');
+
+      appShell.classList.add('hidden');
+      appShell.classList.remove('animate-dashboard-in');
+      document.getElementById('adminModal').classList.add('hidden');
+
+      authGate.classList.remove('hidden');
+      authCard.classList.remove('animate-modal-in');
+      void authCard.offsetWidth;
+      authCard.classList.add('animate-modal-in');
+      document.getElementById('loginPw').value = '';
+    };
+
+    window.openAdminModal = function() {
+      renderAdminMemberList();
+      document.getElementById('adminModal').classList.remove('hidden');
+    };
+
+    window.closeAdminModal = function() {
+      document.getElementById('adminModal').classList.add('hidden');
+    };
+
+    // Render Member List inside Admin Modal
+    function renderAdminMemberList() {
+      const listEl = document.getElementById('adminMemberList');
+      const membersArr = Object.values(allMembers).sort((a, b) => (a.role === 'admin' ? -1 : 1));
+      const pendingCount = membersArr.filter((m) => m.status === 'pending').length;
+
+      const headerBadge = document.getElementById('headerPendingBadge');
+      const modalBadge = document.getElementById('adminPendingCountBadge');
+      if (pendingCount > 0) {
+        headerBadge.textContent = pendingCount;
+        headerBadge.classList.remove('hidden');
+        modalBadge.textContent = `승인 대기 ${pendingCount}명`;
+        modalBadge.className = 'text-xs font-extrabold px-2.5 py-1 rounded-full bg-amber-400 text-navy-950 animate-pulse';
+      } else {
+        headerBadge.classList.add('hidden');
+        modalBadge.textContent = '승인 대기 0명';
+        modalBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600';
+      }
+
+      if (!listEl) return;
+      listEl.innerHTML = membersArr.map((m) => {
+        const isAdmin = m.role === 'admin';
+        let statusTag = '';
+        if (isAdmin) {
+          statusTag = '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-navy-900 text-white">👑 최고관리자</span>';
+        } else if (m.status === 'approved') {
+          statusTag = '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">✅ 승인완료</span>';
+        } else if (m.status === 'pending') {
+          statusTag = '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800">⏳ 승인대기</span>';
+        } else {
+          statusTag = '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800">🚫 거절됨</span>';
+        }
+
+        const actionBtns = isAdmin ? '' : `
+          <div class="flex items-center gap-1.5">
+            ${m.status !== 'approved' ? `<button onclick="updateMemberStatus('${m.username}', 'approved')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">승인</button>` : ''}
+            ${m.status === 'pending' ? `<button onclick="updateMemberStatus('${m.username}', 'rejected')" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">거절</button>` : ''}
+            <button onclick="deleteMemberAccount('${m.username}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold">삭제</button>
+          </div>
+        `;
+
+        return `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3.5 rounded-2xl border ${m.status === 'pending' ? 'border-amber-300 bg-amber-50/50' : 'border-slate-200 bg-slate-50/60'}">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-extrabold text-navy-900">${m.name}</span>
+                <span class="text-xs font-mono text-slate-500">(@${m.username})</span>
+                ${statusTag}
+              </div>
+              <p class="text-[11px] text-slate-400 mt-0.5">신청일: ${m.createdAt ? m.createdAt.slice(0, 10) : '2026-12-02'}</p>
+            </div>
+            ${actionBtns}
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.updateMemberStatus = async function(username, newStatus) {
+      if (cloudReady && firebaseUser) {
+        await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'family_members', username), { status: newStatus });
+      } else if (allMembers[username]) {
+        allMembers[username].status = newStatus;
+        renderAdminMemberList();
+      }
+      showToast(newStatus === 'approved' ? `${username} 계정이 승인되었습니다!` : `${username} 계정이 거절되었습니다.`, newStatus === 'approved' ? '✅' : '🚫');
+    };
+
+    window.deleteMemberAccount = async function(username) {
+      if (cloudReady && firebaseUser) {
+        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'family_members', username));
+      } else {
+        delete allMembers[username];
+        renderAdminMemberList();
+      }
+      showToast(`${username} 계정이 삭제되었습니다.`, '🗑️');
+    };
+
+    window.handleChangePassword = async function(e) {
+      e.preventDefault();
+      if (!currentSessionUser) return;
+      const newPw = document.getElementById('newAdminPwInput').value.trim();
+      if (!newPw) return;
+
+      if (allMembers[currentSessionUser.username]) {
+        allMembers[currentSessionUser.username].password = newPw;
+      }
+      if (cloudReady && firebaseUser) {
+        await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'family_members', currentSessionUser.username), { password: newPw });
+      }
+      document.getElementById('newAdminPwInput').value = '';
+      showToast('새 비밀번호가 즉시 반영되었습니다. 다음 로그인부터 적용됩니다.', '🔑');
+    };
+
+    // Start cloud initialization
+    initCloud();
+  </script>
+
+  <!-- Main Financial Calculation Engine -->
+  <script>
+    // =========================================================================
+    // 1. BASELINE CONSTANTS & STATE
+    // =========================================================================
+    const INITIAL_CASH = 8000000;          // 800만 원
+    const CAR_VALUE = 6500000;             // 650만 원
+    const INITIAL_HOUSE = 500000000;       // 5억 원
+    const INITIAL_LOAN = 319602267;        // 319,602,267원
+    const ANNUAL_RATE = 0.053;             // 5.3%
+    const MONTHLY_RATE = ANNUAL_RATE / 12;
+    const REMAINING_MONTHS = 29 * 12;      // 348개월
+    const BASE_FIXED_PMT = Math.round(
+      (INITIAL_LOAN * MONTHLY_RATE) / (1 - Math.pow(1 + MONTHLY_RATE, -REMAINING_MONTHS))
+    ); // 1,799,916원
+
+    const JAEWAN_SALARY = 5500000;         // 550만 원
+    const CHORONG_LEAVE_PAY = 2200000;     // 육아휴직 220만 원
+    const FIXED_LIVING_COST = 2850000;     // 로아50+초롱100+재완80+관리30+통신25 = 285만 원
+    const CAR_INSURANCE_JUNE = 1500000;    // 매년 6월 150만 원
+
+    window.prepayMode = 'payment'; // 'payment' (만기 유지/월납입 감액 - 기본값) | 'period' (기간 단축/월납입 고정)
+    let scheduleData = [];
+    let baselineTotalInterest = 0;
+
+    let cashVsLoanChartInstance = null;
+    let netWorthChartInstance = null;
+
+    // =========================================================================
+    // 2. FORMATTING HELPERS
+    // =========================================================================
+    function formatKoreanCurrency(amount) {
+      const sign = amount < 0 ? '-' : '';
+      const absVal = Math.abs(Math.round(amount));
+      const eok = Math.floor(absVal / 100000000);
+      const man = Math.round((absVal % 100000000) / 10000);
+      if (eok > 0 && man > 0) {
+        return `${sign}${eok}억 ${man.toLocaleString()}만 원`;
+      } else if (eok > 0) {
+        return `${sign}${eok}억 원`;
+      } else {
+        return `${sign}${man.toLocaleString()}만 원`;
+      }
+    }
+
+    function formatExactWon(num) {
+      return Math.round(num).toLocaleString('ko-KR') + '원';
+    }
+
+    function getPaymentDateString(monthIndex) {
+      const baseYear = 2026;
+      const baseMonth = 12;
+      const totalMonths = baseMonth + (monthIndex - 1);
+      const year = baseYear + Math.floor((totalMonths - 1) / 12);
+      const month = ((totalMonths - 1) % 12) + 1;
+      const day = month === 2 ? 28 : 30;
+      return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    }
+
+    function getParentBenefit(monthIndex) {
+      if (monthIndex <= 12) return 1000000;
+      if (monthIndex <= 24) return 500000;
+      return 100000;
+    }
+
+    function calcBaseline72MInterest() {
+      let bal = INITIAL_LOAN;
+      let totalInt = 0;
+      for (let m = 1; m <= 72; m++) {
+        const interest = Math.round(bal * MONTHLY_RATE);
+        const principal = Math.min(bal, BASE_FIXED_PMT - interest);
+        totalInt += interest;
+        bal = Math.max(0, bal - principal);
+      }
+      return totalInt;
+    }
+    baselineTotalInterest = calcBaseline72MInterest();
+
+    // =========================================================================
+    // 3. CORE SIMULATION ENGINE
+    // =========================================================================
+    window.updateSimulation = function(shouldPersist = false) {
+      const prepay1 = Number(document.getElementById('prepay1Slider').value) * 10000;
+      const prepay2 = Number(document.getElementById('prepay2Slider').value) * 10000;
+      const returnMonth = Number(document.getElementById('returnMonthSlider').value);
+      const chorongPostSalary = Number(document.getElementById('chorongSalarySlider').value) * 10000;
+      const housePrice2032 = Number(document.getElementById('housePriceSlider').value) * 10000000;
+      const monthlyRent = Number(document.getElementById('monthlyRentInput')?.value || 160) * 10000;
+
+      document.getElementById('prepay1Val').textContent = `${(prepay1 / 10000).toLocaleString()}만 원`;
+      document.getElementById('prepay2Val').textContent = `${(prepay2 / 10000).toLocaleString()}만 원`;
+      const retDateStr = getPaymentDateString(returnMonth).slice(2, 7).replace('-', '.');
+      document.getElementById('returnMonthVal').textContent = `${returnMonth}회차 (${retDateStr})`;
+      document.getElementById('chorongSalaryVal').textContent = `${(chorongPostSalary / 10000).toLocaleString()}만 원`;
+      document.getElementById('housePriceVal').textContent = `${(housePrice2032 / 100000000).toFixed(1)}억 원`;
+
+      const totalMoveFundMan = window.moveFundItems.reduce((acc, item) => acc + Number(item.amount || 0), 0);
+      const totalMoveFund = totalMoveFundMan * 10000;
+
+      scheduleData = [];
+      let currentLoan = INITIAL_LOAN;
+      let cumulativeCash = INITIAL_CASH;
+      let totalInterestPaid = 0;
+
+      for (let m = 1; m <= 72; m++) {
+        const dateStr = getPaymentDateString(m);
+        const monthNum = Number(dateStr.split('-')[1]);
+
+        const chorongInc = m >= returnMonth ? chorongPostSalary : CHORONG_LEAVE_PAY;
+        const benefitInc = getParentBenefit(m);
+        const totalIncome = JAEWAN_SALARY + chorongInc + benefitInc;
+
+        const carIns = monthNum === 6 ? CAR_INSURANCE_JUNE : 0;
+        const totalLiving = FIXED_LIVING_COST + carIns;
+
+        let scheduledPmt = 0;
+        let interest = 0;
+        let scheduledPrincipal = 0;
+        let extraPrepay = 0;
+
+        if (currentLoan > 0) {
+          interest = Math.round(currentLoan * MONTHLY_RATE);
+          if (window.prepayMode === 'period') {
+            scheduledPmt = Math.min(currentLoan + interest, BASE_FIXED_PMT);
+          } else {
+            const remTerm = Math.max(1, REMAINING_MONTHS - (m - 1));
+            const recalculated = Math.round(
+              (currentLoan * MONTHLY_RATE) / (1 - Math.pow(1 + MONTHLY_RATE, -remTerm))
+            );
+            scheduledPmt = Math.min(currentLoan + interest, recalculated);
+          }
+          scheduledPrincipal = Math.max(0, scheduledPmt - interest);
+          const afterScheduled = Math.max(0, currentLoan - scheduledPrincipal);
+
+          const plannedPrepay = m <= 36 ? prepay1 : prepay2;
+          extraPrepay = Math.min(afterScheduled, plannedPrepay);
+        }
+
+        const endingLoan = Math.max(0, currentLoan - scheduledPrincipal - extraPrepay);
+        const netCashflow = totalIncome - totalLiving - scheduledPmt - extraPrepay;
+        cumulativeCash += netCashflow;
+        totalInterestPaid += interest;
+
+        scheduleData.push({
+          month: m,
+          date: dateStr,
+          year: dateStr.slice(0, 4),
+          isJune: monthNum === 6,
+          totalIncome,
+          totalLiving,
+          scheduledPmt,
+          interest,
+          scheduledPrincipal,
+          extraPrepay,
+          netCashflow,
+          cumulativeCash,
+          endingLoan,
+        });
+
+        currentLoan = endingLoan;
+      }
+
+      const finalRow = scheduleData[71];
+      const finalCash = finalRow.cumulativeCash;
+      const finalLoan = finalRow.endingLoan;
+      const interestSaved = Math.max(0, baselineTotalInterest - totalInterestPaid);
+      const netWorth2032 = housePrice2032 + finalCash + CAR_VALUE - finalLoan;
+      const freeCashAfterMove = finalCash - totalMoveFund;
+
+      const pmtBadgeEl = document.getElementById('finalMonthlyPmtBadge');
+      if (pmtBadgeEl) {
+        pmtBadgeEl.textContent = `72회차 기본원리금: ${formatKoreanCurrency(finalRow.scheduledPmt)}`;
+      }
+
+      document.getElementById('kpiCash').textContent = formatKoreanCurrency(finalCash);
+      document.getElementById('kpiCashExact').textContent = `${formatExactWon(finalCash)} (초기 800만 포함)`;
+
+      const cashOk = finalCash >= 100000000;
+      const cashBadge = document.getElementById('kpiCashBadge');
+      cashBadge.textContent = cashOk ? '목표 1억 달성' : '1억 미만 주의';
+      cashBadge.className = cashOk
+        ? 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700'
+        : 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700';
+
+      document.getElementById('kpiLoan').textContent = formatKoreanCurrency(finalLoan);
+      document.getElementById('kpiInterestSaved').textContent =
+        `기본 상환 대비 이자 ${formatKoreanCurrency(interestSaved)} 절감`;
+
+      const loanOk = finalLoan <= 100000000;
+      const loanBadge = document.getElementById('kpiLoanBadge');
+      loanBadge.textContent = loanOk ? '1억 이하 달성' : `월납입 ${formatKoreanCurrency(finalRow.scheduledPmt)} 감액`;
+      loanBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700';
+
+      document.getElementById('kpiNetWorth').textContent = formatKoreanCurrency(netWorth2032);
+      document.getElementById('kpiNetWorthSub').textContent =
+        `집값 ${(housePrice2032 / 100000000).toFixed(1)}억 + 현금 - 잔여대출 + 차량`;
+
+      document.getElementById('kpiMoveBudgetLabel').textContent = `정착비 ${formatKoreanCurrency(totalMoveFund)} 기준`;
+      const freeCashEl = document.getElementById('kpiFreeCash');
+      freeCashEl.textContent = (freeCashAfterMove >= 0 ? '+' : '') + formatKoreanCurrency(freeCashAfterMove);
+      freeCashEl.className = freeCashAfterMove >= 0
+        ? 'text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-2'
+        : 'text-2xl sm:text-3xl font-extrabold text-rose-600 mt-2';
+
+      updateTrafficLight(cashOk, loanOk, finalRow.scheduledPmt);
+      updateHouseStrategy(housePrice2032, finalCash, finalLoan, finalRow.scheduledPmt, totalMoveFund, monthlyRent);
+      renderScheduleTable();
+      updateCharts();
+
+      if (shouldPersist && typeof window.saveCloudPlanState === 'function') {
+        window.saveCloudPlanState(false);
+      }
+    };
+
+    function updateTrafficLight(cashOk, loanOk, finalMonthlyPmt) {
+      const banner = document.getElementById('statusBanner');
+      const icon = document.getElementById('statusIcon');
+      const label = document.getElementById('statusLabel');
+      const desc = document.getElementById('statusDesc');
+
+      if (cashOk && (loanOk || window.prepayMode === 'payment')) {
+        banner.className = 'flex items-center gap-3 px-4 py-2 rounded-xl border transition-all duration-300 bg-emerald-950/60 border-emerald-400/40';
+        icon.textContent = '🟢';
+        label.textContent = 'GREEN (이주 가능)';
+        label.className = 'text-xs sm:text-sm font-extrabold text-emerald-300';
+        desc.textContent = window.prepayMode === 'payment'
+          ? `현금 1억+ 달성 & 월납입 ${formatKoreanCurrency(finalMonthlyPmt)} 감액 완료`
+          : '현금 1억 이상 & 주담대 1억 이하 동시 달성';
+      } else if (cashOk || loanOk) {
+        banner.className = 'flex items-center gap-3 px-4 py-2 rounded-xl border transition-all duration-300 bg-amber-950/60 border-amber-400/40';
+        icon.textContent = '🟡';
+        label.textContent = 'YELLOW (조건 점검)';
+        label.className = 'text-xs sm:text-sm font-extrabold text-amber-300';
+        desc.textContent = cashOk
+          ? '현금 1억 달성 / 주담대 잔액 1억 초과'
+          : '주담대는 목표 수준 / 누적 현금 1억 미만';
+      } else {
+        banner.className = 'flex items-center gap-3 px-4 py-2 rounded-xl border transition-all duration-300 bg-rose-950/60 border-rose-400/40';
+        icon.textContent = '🔴';
+        label.textContent = 'RED (자금 재조정)';
+        label.className = 'text-xs sm:text-sm font-extrabold text-rose-300';
+        desc.textContent = '현금 1억 이상 달성을 위해 상환·지출 조정 필요';
+      }
+    }
+
+    function updateHouseStrategy(housePrice, finalCash, finalLoan, finalMonthlyPmt, totalMoveFund, monthlyRent) {
+      document.getElementById('houseTabPriceText').textContent = formatKoreanCurrency(housePrice);
+      document.getElementById('houseTabLoanText').textContent = formatKoreanCurrency(finalLoan);
+
+      const sellCost = Math.round(housePrice * 0.02);
+      const c1NetHouse = housePrice - finalLoan - sellCost;
+      const c1TotalCash = finalCash + c1NetHouse;
+      document.getElementById('c1Price').textContent = formatKoreanCurrency(housePrice);
+      document.getElementById('c1Deduction').textContent = `-${formatKoreanCurrency(finalLoan + sellCost)}`;
+      document.getElementById('c1TotalCash').textContent = formatKoreanCurrency(c1TotalCash);
+
+      const jeonseDeposit = 350000000;
+      const c2TotalCash = finalCash + jeonseDeposit - finalLoan;
+      document.getElementById('c2LoanPayoff').textContent = `-${formatKoreanCurrency(finalLoan)}`;
+      document.getElementById('c2TotalCash').textContent = formatKoreanCurrency(c2TotalCash);
+
+      const rentDeposit = 50000000;
+      const c3TotalCash = finalCash + rentDeposit;
+      const c3FreeCash = c3TotalCash - totalMoveFund;
+      const c3MonthlyNet = monthlyRent - finalMonthlyPmt;
+
+      document.getElementById('c3RentTitle').textContent = (monthlyRent / 10000).toLocaleString();
+      document.getElementById('c3TotalCash').textContent = formatKoreanCurrency(c3TotalCash);
+      document.getElementById('c3FreeCash').textContent =
+        (c3FreeCash >= 0 ? '+' : '') + formatKoreanCurrency(c3FreeCash);
+      const monthlyNetEl = document.getElementById('c3MonthlyNet');
+      monthlyNetEl.textContent = `${c3MonthlyNet >= 0 ? '+' : ''}${formatKoreanCurrency(c3MonthlyNet)} / 월`;
+      monthlyNetEl.className = c3MonthlyNet >= 0
+        ? 'font-extrabold text-emerald-600'
+        : 'font-extrabold text-rose-600';
+    }
+
+    // =========================================================================
+    // 4. PREPAYMENT MODE & CONTROLS
+    // =========================================================================
+    window.setPrepayMode = function(mode, shouldPersist = true) {
+      window.prepayMode = mode;
+      const pBtn = document.getElementById('modePeriodBtn');
+      const mBtn = document.getElementById('modePaymentBtn');
+      const explainer = document.getElementById('modeExplainer');
+
+      if (mode === 'payment') {
+        mBtn.className = 'px-3.5 py-2 rounded-lg text-xs font-bold transition-all bg-navy-900 text-white shadow-sm';
+        pBtn.className = 'px-3.5 py-2 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-navy-900';
+        explainer.className = 'mt-3 px-4 py-2.5 rounded-xl bg-emerald-50/80 border border-emerald-200 text-xs text-navy-900 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2';
+        explainer.innerHTML = `
+          <span><strong>[① 만기 유지 · 월 납입금 감액형 적용 중]</strong> 29년 만기는 유지되고 중도상환할 때마다 매월 기본 원리금(<strong>180만 원 → 약 106만 원</strong>)이 자동으로 줄어들어 현금흐름이 매달 넉넉해집니다.</span>
+          <span id="finalMonthlyPmtBadge" class="font-bold text-emerald-700 whitespace-nowrap"></span>
+        `;
+      } else {
+        pBtn.className = 'px-3.5 py-2 rounded-lg text-xs font-bold transition-all bg-navy-900 text-white shadow-sm';
+        mBtn.className = 'px-3.5 py-2 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-navy-900';
+        explainer.className = 'mt-3 px-4 py-2.5 rounded-xl bg-blue-50/80 border border-blue-100 text-xs text-navy-900 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2';
+        explainer.innerHTML = `
+          <span><strong>[② 기간 단축 · 월 납입금 고정형 비교 모드]</strong> 매달 기본 원리금(<strong>1,799,916원</strong>)은 고정되고 만기만 줄어드는 방식입니다.</span>
+          <span id="finalMonthlyPmtBadge" class="font-bold text-navy-800 whitespace-nowrap"></span>
+        `;
+      }
+      window.updateSimulation(shouldPersist);
+    };
+
+    window.resetDefaults = function() {
+      document.getElementById('prepay1Slider').value = 100;
+      document.getElementById('prepay2Slider').value = 250;
+      document.getElementById('returnMonthSlider').value = 15;
+      document.getElementById('chorongSalarySlider').value = 300;
+      document.getElementById('housePriceSlider').value = 65;
+      window.setPrepayMode('payment', true);
+    };
+
+    // =========================================================================
+    // 5. RENDER TABLES, CHECKLIST, MOVE FUND, AND CHARTS
+    // =========================================================================
+    function renderScheduleTable() {
+      const filterYear = document.getElementById('yearFilter').value;
+      const tbody = document.getElementById('scheduleTableBody');
+      const filtered = filterYear === 'ALL'
+        ? scheduleData
+        : scheduleData.filter((r) => r.year === filterYear);
+
+      tbody.innerHTML = filtered.map((r) => {
+        const rowHighlight = r.month === 72
+          ? 'bg-emerald-50 font-bold'
+          : r.isJune
+            ? 'bg-amber-50/40'
+            : 'hover:bg-slate-50';
+        return `
+          <tr class="${rowHighlight}">
+            <td class="px-3 py-2.5 text-center font-semibold text-slate-600">${r.month}회</td>
+            <td class="px-3 py-2.5 text-center text-slate-700">${r.date}</td>
+            <td class="px-3 py-2.5 text-slate-800">${r.totalIncome.toLocaleString()}</td>
+            <td class="px-3 py-2.5 text-slate-600">${r.totalLiving.toLocaleString()}${r.isJune ? ' <span class="text-[10px] text-amber-600 font-bold">(보험)</span>' : ''}</td>
+            <td class="px-3 py-2.5 text-slate-800">${r.scheduledPmt.toLocaleString()}</td>
+            <td class="px-3 py-2.5 text-amber-700">${r.interest.toLocaleString()}</td>
+            <td class="px-3 py-2.5 text-emerald-700 font-semibold">${r.extraPrepay.toLocaleString()}</td>
+            <td class="px-3 py-2.5 font-semibold ${r.netCashflow >= 0 ? 'text-navy-900' : 'text-rose-600'}">${r.netCashflow.toLocaleString()}</td>
+            <td class="px-3 py-2.5 font-bold text-navy-900 bg-slate-50/80">${r.cumulativeCash.toLocaleString()}</td>
+            <td class="px-3 py-2.5 font-bold text-slate-800 bg-slate-50/80">${r.endingLoan.toLocaleString()}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    window.renderChecklist = function() {
+      const container = document.getElementById('checklistContainer');
+      const doneCount = window.checklistItems.filter((i) => i.status === '완료').length;
+      document.getElementById('checklistProgress').textContent = `${doneCount} / ${window.checklistItems.length} 완료`;
+
+      container.innerHTML = window.checklistItems.map((item) => {
+        let badgeStyle = 'bg-slate-100 text-slate-600 border-slate-200';
+        let icon = '⬜';
+        if (item.status === '완료') {
+          badgeStyle = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+          icon = '✅';
+        } else if (item.status === '진행중') {
+          badgeStyle = 'bg-amber-50 text-amber-700 border-amber-200';
+          icon = '🔄';
+        }
+        return `
+          <div onclick="toggleChecklist(${item.id})" class="flex items-center justify-between p-3 rounded-xl border border-slate-200/80 hover:border-navy-800 cursor-pointer transition-all bg-slate-50/40 hover:bg-white">
+            <div class="flex items-center gap-3">
+              <span class="text-base">${icon}</span>
+              <div>
+                <span class="text-[11px] font-extrabold text-navy-800 mr-1.5">[${item.year}]</span>
+                <span class="text-xs sm:text-sm font-semibold ${item.status === '완료' ? 'line-through text-slate-400' : 'text-slate-800'}">${item.title}</span>
+              </div>
+            </div>
+            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full border ${badgeStyle} whitespace-nowrap">${item.status}</span>
+          </div>
+        `;
+      }).join('');
+    };
+
+    window.toggleChecklist = function(id) {
+      const item = window.checklistItems.find((i) => i.id === id);
+      if (!item) return;
+      const order = ['진행예정', '진행중', '완료'];
+      item.status = order[(order.indexOf(item.status) + 1) % order.length];
+      window.renderChecklist();
+      if (typeof window.saveCloudPlanState === 'function') {
+        window.saveCloudPlanState(false);
+      }
+    };
+
+    window.renderMoveFundList = function() {
+      const container = document.getElementById('moveFundList');
+      container.innerHTML = window.moveFundItems.map((item, idx) => `
+        <div class="flex items-center justify-between gap-2 py-2 px-3 rounded-xl bg-slate-50 border border-slate-200/70">
+          <label for="mf-${idx}" class="text-slate-700 font-medium">${item.label}</label>
+          <div class="flex items-center gap-1.5">
+            <input id="mf-${idx}" type="number" min="0" max="10000" step="50" value="${item.amount}"
+              onchange="updateMoveFundItem(${idx}, this.value)"
+              class="w-20 text-right font-bold text-navy-900 bg-white border border-slate-300 rounded-lg px-2 py-1 focus:outline-none focus:border-navy-900" />
+            <span class="text-slate-500">만</span>
+          </div>
+        </div>
+      `).join('');
+
+      const totalMan = window.moveFundItems.reduce((acc, i) => acc + Number(i.amount || 0), 0);
+      document.getElementById('totalMoveFundDisplay').textContent = formatKoreanCurrency(totalMan * 10000);
+    };
+
+    window.updateMoveFundItem = function(index, val) {
+      window.moveFundItems[index].amount = Math.max(0, Number(val) || 0);
+      const totalMan = window.moveFundItems.reduce((acc, i) => acc + Number(i.amount || 0), 0);
+      document.getElementById('totalMoveFundDisplay').textContent = formatKoreanCurrency(totalMan * 10000);
+      window.updateSimulation(true);
+    };
+
+    function updateCharts() {
+      const sampled = scheduleData.filter((r) => r.month === 1 || r.month % 3 === 0);
+      const labels = sampled.map((r) => r.date.slice(2, 7));
+      const cashSeries = sampled.map((r) => Math.round(r.cumulativeCash / 10000));
+      const loanSeries = sampled.map((r) => Math.round(r.endingLoan / 10000));
+      const targetLine = sampled.map(() => 10000);
+
+      const ctx1 = document.getElementById('cashVsLoanChart').getContext('2d');
+      if (cashVsLoanChartInstance) cashVsLoanChartInstance.destroy();
+      cashVsLoanChartInstance = new Chart(ctx1, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: '누적 보유현금 (만 원)',
+              data: cashSeries,
+              borderColor: '#10B981',
+              backgroundColor: 'rgba(16, 185, 129, 0.12)',
+              borderWidth: 3,
+              fill: true,
+              tension: 0.3,
+              pointRadius: 2,
+            },
+            {
+              label: '주담대 잔액 (만 원)',
+              data: loanSeries,
+              borderColor: '#1B365D',
+              backgroundColor: 'transparent',
+              borderWidth: 3,
+              tension: 0.3,
+              pointRadius: 2,
+            },
+            {
+              label: '이주 목표 기준선 (1억 원)',
+              data: targetLine,
+              borderColor: '#F59E0B',
+              borderDash: [6, 6],
+              borderWidth: 2,
+              pointRadius: 0,
+              fill: false,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11, weight: 'bold' } } },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.y.toLocaleString()}만 원`,
+              },
+            },
+          },
+          scales: {
+            y: {
+              ticks: {
+                callback: (val) => `${(val / 10000).toFixed(1)}억`,
+                font: { size: 11 },
+              },
+              grid: { color: '#F1F5F9' },
+            },
+            x: {
+              ticks: { maxTicksLimit: 9, font: { size: 10 } },
+              grid: { display: false },
+            },
+          },
+        },
+      });
+
+      const pmtSeries = sampled.map((r) => Math.round(r.scheduledPmt / 10000));
+      const ctx2 = document.getElementById('netWorthChart').getContext('2d');
+      if (netWorthChartInstance) netWorthChartInstance.destroy();
+      netWorthChartInstance = new Chart(ctx2, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: '월 기본 원리금 (만 원)',
+              data: pmtSeries,
+              borderColor: '#2563EB',
+              backgroundColor: 'rgba(37, 99, 235, 0.12)',
+              borderWidth: 3,
+              fill: true,
+              tension: 0.3,
+              pointRadius: 3,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `월 기본 원리금: ${ctx.parsed.y.toLocaleString()}만 원`,
+              },
+            },
+          },
+          scales: {
+            y: {
+              min: 80,
+              max: 190,
+              ticks: {
+                callback: (val) => `${val}만`,
+                font: { size: 11 },
+              },
+              grid: { color: '#F1F5F9' },
+            },
+            x: {
+              ticks: { maxTicksLimit: 9, font: { size: 10 } },
+              grid: { display: false },
+            },
+          },
+        },
+      });
+    }
+
+    // =========================================================================
+    // 6. TAB NAVIGATION & INITIALIZATION
+    // =========================================================================
+    window.switchTab = function(tabName) {
+      const tabs = ['overview', 'schedule', 'house', 'timeline'];
+      tabs.forEach((t) => {
+        const view = document.getElementById(`view-${t}`);
+        const btn = document.getElementById(`tab-${t}`);
+        if (t === tabName) {
+          view.classList.remove('hidden');
+          btn.className = 'tab-active flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all';
+        } else {
+          view.classList.add('hidden');
+          btn.className = 'flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition-all';
+        }
+      });
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      window.renderChecklist();
+      window.renderMoveFundList();
+      window.updateSimulation(false);
+    });
+  </script>
+</body>
+</html>
