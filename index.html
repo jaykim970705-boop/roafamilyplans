@@ -1537,8 +1537,11 @@
         if (data.monthlyOverrides && typeof data.monthlyOverrides === 'object') {
           window.monthlyOverrides = data.monthlyOverrides;
         }
-        if (typeof data.prepay1 === 'number') document.getElementById('prepay1Slider').value = data.prepay1;
-        if (typeof data.prepay2 === 'number') document.getElementById('prepay2Slider').value = data.prepay2;
+        // 중도상환 슬라이더가 0으로 덮어씌워져 180만 일자가 되는 현상 방지 (0 이하일 경우 기본 추천값 적용)
+        const safeP1 = (typeof data.prepay1 === 'number' && data.prepay1 > 0) ? data.prepay1 : 100;
+        const safeP2 = (typeof data.prepay2 === 'number' && data.prepay2 > 0) ? data.prepay2 : 250;
+        document.getElementById('prepay1Slider').value = safeP1;
+        document.getElementById('prepay2Slider').value = safeP2;
         if (typeof data.returnMonth === 'number') document.getElementById('returnMonthSlider').value = data.returnMonth;
         if (typeof data.chorongSalary === 'number') document.getElementById('chorongSalarySlider').value = data.chorongSalary;
         if (typeof data.housePrice === 'number') document.getElementById('housePriceSlider').value = data.housePrice;
@@ -1553,12 +1556,14 @@
           window.moveFundItems = data.moveFundItems;
           if (typeof window.renderMoveFundList === 'function') window.renderMoveFundList();
         }
-        // 예전 클라우드/로컬에 저장된 'period'(180만 고정) 데이터를 무시하고 항상 'payment'(월 납입금 감액형: 180만 -> 106만)를 기본 적용
         if (typeof window.setPrepayMode === 'function') {
-          window.setPrepayMode('payment', true);
+          window.setPrepayMode('payment', false);
         }
       } finally {
         isApplyingRemoteUpdate = false;
+      }
+      if (typeof window.saveCloudPlanState === 'function') {
+        window.saveCloudPlanState(false);
       }
     }
 
